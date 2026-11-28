@@ -29,6 +29,20 @@ interface Playable {
     fun enterGame()
 }
 
+//==CLASSES
+
+// A data class that defines a section page
+data class SectionPage(
+    val code: PageCode,
+    val content: @Composable () -> Unit
+)
+
+// An enum class that stores a code for each page, used to reliably identify a page
+enum class PageCode {
+    HOMEMAIN, HOMESEARCH,
+    GAMESOVERVIEW, GAMESHIGHERLOWER
+}
+
 //==FUNCTIONS
 
 // A Composable function to render a level's name and position

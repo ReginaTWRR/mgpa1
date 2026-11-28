@@ -24,12 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
-import com.regina.mgpa1.games.higherLower.MainHigherLowerGame
+import com.regina.mgpa1.logic.PageCode
+import com.regina.mgpa1.logic.SectionPage
 import com.regina.mgpa1.viewModels.Game
 import com.regina.mgpa1.viewModels.GamesSectionViewModel
-import com.regina.mgpa1.viewModels.GamesPage
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
-import com.regina.mgpa1.viewModels.PageCode
 
 //==CLASSES
 
@@ -46,7 +45,7 @@ class GamesAppSection : AppSection(header = "Games") {
 
         // Need to declare overviewPage first. Dependency in higher lower game
         var overviewPage by remember {
-            mutableStateOf<GamesPage?>(value = null)
+            mutableStateOf<SectionPage?>(value = null)
         }
 
         // Lambda function to return to the overview page
@@ -71,8 +70,8 @@ class GamesAppSection : AppSection(header = "Games") {
         }
 
         // Define the overview page
-        overviewPage = GamesPage(
-            code = PageCode.OVERVIEW,
+        overviewPage = SectionPage(
+            code = PageCode.GAMESOVERVIEW,
             content = {
                 GameOverview(
                     header, games,
@@ -84,9 +83,9 @@ class GamesAppSection : AppSection(header = "Games") {
             }
         )
 
-        // If page is null, "initialise" it to overviewPage.
+        // If currentPage is null, "initialise" it to overviewPage
         if (currentPage == null) {
-            overviewPage?.let{
+            overviewPage?.let {
                 gamesViewModel.onPageChanged(newPage = it)
             }
         }

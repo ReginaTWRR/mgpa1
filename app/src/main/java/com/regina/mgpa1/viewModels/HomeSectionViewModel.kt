@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.regina.mgpa1.logic.Level
+import com.regina.mgpa1.logic.SectionPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -14,16 +15,22 @@ import kotlinx.coroutines.launch
 class HomeSectionViewModel(
     val listViewModel: DemonListViewModel
 ) : ViewModel() {
+    private val _currentPage = MutableStateFlow<SectionPage?>(value = null)
+    val currentPage = _currentPage.asStateFlow()
+
     // Store the random demon generated so that it does not refresh when exiting home section
     private val _generatedDemon = MutableStateFlow<Level?>(value = null)
     val generatedDemon = _generatedDemon.asStateFlow()
 
     init {
-        // Watch the level list and get the random level once it has loaded
         getRandomDemon()
     }
 
-    //Function to refresh the Generated Demon
+    fun onPageChanged(newPage: SectionPage) {
+        _currentPage.value = newPage
+    }
+
+    // Function to refresh the Generated Demon
     fun getRandomDemon(){
         // Watch the level list and get the random level once it has loaded
         viewModelScope.launch {

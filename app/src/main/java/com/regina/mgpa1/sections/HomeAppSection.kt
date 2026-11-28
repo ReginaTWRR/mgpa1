@@ -3,7 +3,9 @@ package com.regina.mgpa1.sections
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +23,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -37,10 +41,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -53,8 +59,11 @@ import com.regina.mgpa1.logic.GetLevelDetails
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
+import com.regina.mgpa1.logic.PageCode
+import com.regina.mgpa1.logic.SectionPage
 import com.regina.mgpa1.viewModels.DemonListViewModel
-import com.regina.mgpa1.viewModels.DemonSearchViewModel
+import com.regina.mgpa1.viewModels.DemonSectionViewModel
+import com.regina.mgpa1.viewModels.HomeSearchViewModel
 import com.regina.mgpa1.viewModels.HomeSectionViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -63,7 +72,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 //==CLASSES
 
-//A class that implements the Home section of the App
+// A class that implements the Home section of the App
 class HomeAppSection(
     val requestSectionChange: (newSection: NavDestination) -> Unit
 ) : AppSection(header = "Home") {
@@ -85,20 +94,52 @@ class HomeAppSection(
             return
         }
 
-        val searchViewModel = viewModel<DemonSearchViewModel>(
-            factory = DemonSearchViewModel.factory(
-                listViewModel = listViewModel
-            )
-        )
-        val homeViewModel = viewModel<HomeSectionViewModel>(
-            factory = HomeSectionViewModel.factory(
+        val searchViewModel = viewModel<HomeSearchViewModel>(
+            factory = HomeSearchViewModel.factory(
                 listViewModel = listViewModel
             )
         )
 
         val searchText = searchViewModel.searchText.collectAsState().value
         val isKeyboardActive = searchViewModel.isKeyboardActive.collectAsState().value
-        val levelList by searchViewModel.levelList.collectAsState(initial = emptyList())
+        val searchList by searchViewModel.levelList.collectAsState(initial = emptyList())
+
+        val homeViewModel = viewModel<HomeSectionViewModel>(
+            factory = HomeSectionViewModel.factory(
+                listViewModel = listViewModel
+            )
+        )
+        val currentPage = homeViewModel.currentPage.collectAsState().value
+
+        val mainPage = remember {
+            SectionPage(
+                code = PageCode.HOMEMAIN,
+                content = {
+                    RandomDemon(homeViewModel)
+                    Spacer(modifier = Modifier.height(10.dp))
+                    DailyChallenge(
+                        onClick = {
+                            // Go to the Games section
+                            requestSectionChange(NavDestination.GAMES)
+                        }
+                    )
+                }
+            )
+        }
+
+        val searchPage = remember {
+            SectionPage(
+                code = PageCode.HOMESEARCH,
+                content = {
+                    SearchBarResults(
+                        homeViewModel = homeViewModel,
+                        mainPage = mainPage,
+                        searchList = searchList,
+                        requestSectionChange = requestSectionChange
+                    )
+                }
+            )
+        }
 
         // BackHandler
         var backPressed by remember { mutableStateOf(value = false) }
@@ -110,6 +151,7 @@ class HomeAppSection(
                 backPressed = false
             }
         }
+
         //Grab the local context
         val context = LocalContext.current
         val currActivity = LocalActivity.current
@@ -122,6 +164,11 @@ class HomeAppSection(
                 backPressed = true
                 Toast.makeText(context,"Tap again to exit", Toast.LENGTH_SHORT).show()
             }
+        }
+
+        // If currentPage is null, "initialise" it to overviewPage
+        if (currentPage == null) {
+            homeViewModel.onPageChanged(newPage = mainPage)
         }
 
         // Biggest rendering body
@@ -145,23 +192,18 @@ class HomeAppSection(
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
-
                 Spacer(modifier = Modifier.height(10.dp))
-                SearchBar(searchViewModel, searchText)
 
-                if (isKeyboardActive) {
-                    SearchBarResults(
-                        levelList = levelList,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                    )
-                } else {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    RandomDemon(homeViewModel)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    DailyChallenge(requestSectionChange)
+                SearchBar(searchViewModel, searchText)
+                Spacer(modifier = Modifier.height(10.dp))
+
+                LaunchedEffect(key1 = isKeyboardActive) {
+                    if (isKeyboardActive) {
+                        homeViewModel.onPageChanged(newPage = searchPage)
+                    }
                 }
+
+                currentPage?.content()
             }
         }
     }
@@ -169,9 +211,9 @@ class HomeAppSection(
 
 //==FUNCTIONS
 
-//A Composable function that renders the search bar
+// A Composable function that renders the search bar
 @Composable
-fun SearchBar(viewModel: DemonSearchViewModel, searchText: String) {
+fun SearchBar(searchViewModel: HomeSearchViewModel, searchText: String) {
     // To unfocus the text field when the keyboard is down
     val focusManager = LocalFocusManager.current
 
@@ -183,8 +225,8 @@ fun SearchBar(viewModel: DemonSearchViewModel, searchText: String) {
 
     // This block executes when isKeyboardActive changes
     LaunchedEffect(key1 = isKeyboardActive) {
-        // Update the viewModel's boolean
-        viewModel.onKeyboardActivityChanged(isKeyboardActive)
+        // Update the searchViewModel's boolean
+        searchViewModel.onKeyboardActivityChanged(isKeyboardActive)
 
         // Check if the user stopped searching. If so, clear focus
         if (!isKeyboardActive && wasKeyboardActive) {
@@ -215,7 +257,7 @@ fun SearchBar(viewModel: DemonSearchViewModel, searchText: String) {
 
         TextField(
             value = searchText,
-            onValueChange = viewModel::onSearchTextChanged,
+            onValueChange = searchViewModel::onSearchTextChanged,
             placeholder = {
               Text(text = "Search for a demon...")
             },
@@ -233,23 +275,55 @@ fun SearchBar(viewModel: DemonSearchViewModel, searchText: String) {
     }
 }
 
-//A Composable function that renders the search bar results
+// A Composable function that renders the search bar results
 @Composable
-fun SearchBarResults(levelList: List<Level>, modifier: Modifier) {
-    LazyColumn(
-        modifier = modifier
-    ) {
-        items(levelList) { level ->
-            LevelName(
-                level = level,
-                textColor = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.fillMaxWidth()
+fun SearchBarResults(
+    homeViewModel: HomeSectionViewModel, mainPage: SectionPage,
+    searchList: List<Level>, requestSectionChange: (newSection: NavDestination) -> Unit
+) {
+    val demonViewModel = viewModel<DemonSectionViewModel>()
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    BackHandler {
+        homeViewModel.onPageChanged(newPage = mainPage)
+    }
+
+    Column {
+        IconButton(
+            onClick = {
+                homeViewModel.onPageChanged(newPage = mainPage)
+            }
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.arrow_back),
+                contentDescription = "Back Button"
             )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            items(searchList) { level ->
+                HomeLevelCard(
+                    level = level,
+                    onClick = {
+                        // Hide the keyboard
+                        keyboardController?.hide()
+
+                        // On enter, the expanded level should be this one
+                        demonViewModel.onExpandedChanged(newExpanded = level)
+
+                        // Go to the Demon section
+                        requestSectionChange(NavDestination.DEMON)
+                    }
+                )
+            }
         }
     }
 }
 
-//A Composable function that renders a random demon
+// A Composable function that renders a random demon
 @Composable
 fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     val scope = rememberCoroutineScope()
@@ -272,7 +346,6 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     runBlocking {
         levelDetails = GetLevelDetails(demon.level_id)
     }
-
 
     //Response code check for levelDetails
     if(levelDetails.id == "-1"){
@@ -339,9 +412,9 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     }
 }
 
-//A Composable function that renders the daily challenge
+// A Composable function that renders the daily challenge
 @Composable
-fun DailyChallenge(requestSectionChange: (NavDestination) -> Unit) {
+fun DailyChallenge(onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxWidth()
@@ -365,8 +438,7 @@ fun DailyChallenge(requestSectionChange: (NavDestination) -> Unit) {
 
             Button(
                 onClick = {
-                    // Go to the Games section
-                    requestSectionChange(NavDestination.GAMES)
+                    onClick()
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onBackground,
@@ -381,5 +453,34 @@ fun DailyChallenge(requestSectionChange: (NavDestination) -> Unit) {
             text = "Can you guess which demon is harder?",
             color = MaterialTheme.colorScheme.onSecondary
         )
+    }
+}
+
+// A Composable function that defines how we show the level details in the Home Section
+@Composable
+fun HomeLevelCard(level: Level, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxSize()
+    ) {
+        val headerBackground = Modifier.background(Color.Transparent)
+        val textColor = MaterialTheme.colorScheme.inverseSurface
+
+        // .then chains another modifier with this one
+        val spacerModifier = Modifier
+            .height(16.dp)
+            .fillMaxWidth().then(other = headerBackground)
+
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable {
+                    onClick()
+                }.then(other = headerBackground)
+        ) {
+            Spacer(modifier = spacerModifier)
+            LevelName(level, textColor, modifier = Modifier)
+            Spacer(modifier = spacerModifier)
+        }
     }
 }

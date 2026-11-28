@@ -19,19 +19,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,7 +46,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.logic.BuildYTWebImage
-import com.regina.mgpa1.logic.Creator
 import com.regina.mgpa1.logic.ErrorHandler
 import com.regina.mgpa1.logic.GetLevelCreators
 import com.regina.mgpa1.logic.GetLevelDetails
@@ -53,6 +53,7 @@ import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
 import com.regina.mgpa1.viewModels.DemonListViewModel
+import com.regina.mgpa1.viewModels.DemonSectionViewModel
 import kotlinx.coroutines.launch
 
 //==CLASSES
@@ -62,13 +63,20 @@ class DemonAppSection : AppSection(header = "Demon List") {
     @Preview
     @Composable
     override fun SectionLayout() {
-        // Access the view model and get the level list
-        val viewModel = viewModel<DemonListViewModel>()
-        val levelList by viewModel.levelList.collectAsState()
+        // Access the list view model and get the level list
+        val listViewModel = viewModel<DemonListViewModel>()
+        val levelList by listViewModel.levelList.collectAsState()
 
         if (levelList.isEmpty()) {
             preLoadedUI()
             return
+        }
+
+        val demonViewModel = viewModel<DemonSectionViewModel>()
+        val expandedOnEnter = demonViewModel.expandedOnEnter.collectAsState().value
+
+        if (expandedOnEnter == null && levelList.isNotEmpty()) {
+            demonViewModel.onExpandedChanged(newExpanded = levelList[0])
         }
 
         val errorLevel = levelList[0]
@@ -99,7 +107,14 @@ class DemonAppSection : AppSection(header = "Demon List") {
             // Render the list
             if (levelList.isNotEmpty())
             {
-                RenderLevelList(levels = levelList)
+                if (expandedOnEnter != null) {
+                    RenderLevelList(
+                        levels = levelList,
+                        expandedOnEnter = expandedOnEnter
+                    )
+                } else {
+                    preLoadedUI()
+                }
             }
             else
             {
@@ -119,14 +134,18 @@ var initialised by mutableStateOf(false)
 
 //A Composable function that renders all levels in the passed list
 @Composable
-fun RenderLevelList(levels: List<Level>) {
-    var hi by rememberSaveable{mutableStateOf(false)}
-    println("adsdgfdlfjgbh $hi")
-    if(!hi){
-        hi = true
-        println("hi")
+fun RenderLevelList(levels: List<Level>, expandedOnEnter: Level) {
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(key1 = expandedOnEnter) {
+        scope.launch {
+            listState.animateScrollToItem(index = levels.indexOf(expandedOnEnter))
+        }
     }
+
     LazyColumn(
+        state = listState,
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .fillMaxSize()
@@ -136,13 +155,7 @@ fun RenderLevelList(levels: List<Level>) {
             items = levels,
             key = { level -> level.id }
         ) { level ->
-            if(level.position == 1){
-                if(!initialised){
-                    initialised = true;
-                   level.expanded = true
-                }
-            }
-            LevelCard(level, onClick = {
+            DemonLevelCard(level, onClick = {
                 expanded->
                 level.expanded = expanded
             })
@@ -152,19 +165,18 @@ fun RenderLevelList(levels: List<Level>) {
 
 //A Composable function that defines how we show the level details
 @Composable
-fun LevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
+fun DemonLevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
     //Card Variables
     //This forcefully triggers recomposition. when the card is loaded, it gets updated to the accurate state.
     var expanded by remember{ mutableStateOf(level.expanded) }
 
     //==MODIFIERS
     val headerBackground = Modifier.background(Color.Transparent)
-    val contentBackground = headerBackground
     val textColor = MaterialTheme.colorScheme.inverseSurface
 
     val fakePaddingModifiers = Modifier.height(16.dp).fillMaxWidth().then(headerBackground)
 
-    Card(modifier =  Modifier.fillMaxSize()) {
+    Card(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -188,7 +200,7 @@ fun LevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
                         else{
                             Modifier
                         }
-                    ).then(contentBackground)
+                    ).then(headerBackground)
             ){
                 //This column is here to organise the spacer and the card contents.
                 //BackGround styling should be done in this Column
@@ -243,7 +255,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     }
 
     // Get level creators
-    val levelCreators = produceState<List<Creator>?>(
+    val levelCreators = produceState(
         initialValue = emptyList()
     ) {
         value = try {
