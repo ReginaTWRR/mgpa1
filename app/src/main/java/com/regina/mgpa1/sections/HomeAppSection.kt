@@ -17,10 +17,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -61,6 +64,7 @@ import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
 import com.regina.mgpa1.logic.PageCode
 import com.regina.mgpa1.logic.SectionPage
+import com.regina.mgpa1.logic.StandardSearchBar
 import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.DemonSectionViewModel
 import com.regina.mgpa1.viewModels.HomeSearchViewModel
@@ -250,28 +254,33 @@ fun SearchBar(searchViewModel: HomeSearchViewModel, searchText: String) {
         Icon(
             painter = painterResource(id = R.drawable.search),
             contentDescription = "Search Icon",
-            modifier = Modifier
-                .height(50.dp)
-                .width(50.dp)
+            modifier = Modifier.size(50.dp)
         )
 
-        TextField(
-            value = searchText,
-            onValueChange = searchViewModel::onSearchTextChanged,
-            placeholder = {
-              Text(text = "Search for a demon...")
-            },
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = MaterialTheme.colorScheme.background,
-                unfocusedContainerColor = MaterialTheme.colorScheme.background,
-                cursorColor = MaterialTheme.colorScheme.onBackground,
-                focusedIndicatorColor = MaterialTheme.colorScheme.background,
-                unfocusedIndicatorColor = MaterialTheme.colorScheme.background,
-                focusedPlaceholderColor = MaterialTheme.colorScheme.onSecondary,
-                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSecondary
-            ),
+        Box(
             modifier = Modifier.weight(1f)
-        )
+        ) {
+            StandardSearchBar(
+                value = searchText,
+                onValueChange = searchViewModel::onSearchTextChanged,
+                placeholder = {
+                    Text(text = "Search for a demon...")
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        IconButton(
+            onClick = {
+                searchViewModel.onSearchTextChanged(newText = "")
+            },
+            modifier = Modifier.size(50.dp)
+        ) {
+            Icon(
+                painter = painterResource(id = R.drawable.close),
+                contentDescription = "Clear Button"
+            )
+        }
     }
 }
 
@@ -291,6 +300,7 @@ fun SearchBarResults(
     Column {
         IconButton(
             onClick = {
+                keyboardController?.hide()
                 homeViewModel.onPageChanged(newPage = mainPage)
             }
         ) {
