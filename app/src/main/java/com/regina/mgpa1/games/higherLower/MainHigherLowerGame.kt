@@ -441,6 +441,10 @@ fun GameLevelInfo(levelName: String, position: Int) {
 fun ChoicePanel(
     unknownLevel: Level, knownLevel: Level, onChoiceMade: (UserChoice) -> Unit
 ) {
+    BackHandler {
+        onChoiceMade(UserChoice.NONE)
+    }
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -461,10 +465,6 @@ fun ChoicePanel(
             Color.Gray,
             MaterialTheme.colorScheme.inverseSurface
         )
-
-        BackHandler {
-            onChoiceMade(UserChoice.NONE)
-        }
 
         Box(
             modifier = Modifier.weight(1f)

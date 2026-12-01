@@ -3,7 +3,9 @@ package com.regina.mgpa1.viewModels
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import com.regina.mgpa1.games.higherLower.MainHigherLowerGame
+import com.regina.mgpa1.logic.PageCode
 import com.regina.mgpa1.logic.Playable
+import com.regina.mgpa1.logic.SectionPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -39,8 +41,8 @@ class HigherLowerViewModel : ViewModel(), Playable {
     fun initGame(returnOverviewPage: () -> Unit) {
         _game.value = Game(
             name = "HIGHER OR LOWER",
-            page = GamesPage(
-                code = PageCode.HIGHERLOWER,
+            page = SectionPage(
+                code = PageCode.GAMESHIGHERLOWER,
                 content = {
                     MainHigherLowerGame(
                         returnOverviewPage = returnOverviewPage

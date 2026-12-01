@@ -10,6 +10,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +29,20 @@ interface Searchable {
 
 interface Playable {
     fun enterGame()
+}
+
+//==CLASSES
+
+// A data class that defines a section page
+data class SectionPage(
+    val code: PageCode,
+    val content: @Composable () -> Unit
+)
+
+// An enum class that stores a code for each page, used to reliably identify a page
+enum class PageCode {
+    HOMEMAIN, HOMESEARCH,
+    GAMESOVERVIEW, GAMESHIGHERLOWER
 }
 
 //==FUNCTIONS
@@ -128,4 +144,27 @@ fun AnimatedNumber(number: Int, style: TextStyle) {
             style = style
         )
     }
+}
+
+// A Composable function to render a standard search bar
+@Composable
+fun StandardSearchBar(
+    value: String, onValueChange: (String) -> Unit, placeholder: @Composable (() -> Unit),
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = placeholder,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.background,
+            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+            cursorColor = MaterialTheme.colorScheme.onBackground,
+            focusedIndicatorColor = MaterialTheme.colorScheme.background,
+            unfocusedIndicatorColor = MaterialTheme.colorScheme.background,
+            focusedPlaceholderColor = MaterialTheme.colorScheme.onSecondary,
+            unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSecondary
+        ),
+        modifier = modifier
+    )
 }

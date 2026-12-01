@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.combine
 //==CLASSES
 
 // A class that stores states and functions related to the search function (In Home section)
-class DemonSearchViewModel(
+class HomeSearchViewModel(
     // Need this to access the level list
     val listViewModel: DemonListViewModel
 ) : ViewModel() {
@@ -63,7 +63,7 @@ class DemonSearchViewModel(
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return DemonSearchViewModel(
+                    return HomeSearchViewModel(
                         listViewModel = listViewModel
                     ) as T
                 }
