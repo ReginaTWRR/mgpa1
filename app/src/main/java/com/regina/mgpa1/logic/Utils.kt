@@ -53,6 +53,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.input.pointer.pointerInput
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.min
 
@@ -203,6 +204,38 @@ fun StandardSearchBar(
     )
 }
 
+fun Modifier.VertscrollBarDrag(
+    lliststate: LazyListState,
+    scrollableTrackPx: Float,
+    maxScrollPx: Float,
+    onDraggingChange: (Boolean) -> Unit
+): Modifier = composed{
+    val latestTrackPx by rememberUpdatedState(scrollableTrackPx)
+    val latestMaxScrollPx by rememberUpdatedState(maxScrollPx)
+    val latestOnDraggingChange by rememberUpdatedState(onDraggingChange)
+    //Stick this inside a modifer to save coroutines.
+    this.pointerInput(lliststate){
+        coroutineScope {
+            detectVerticalDragGestures(
+                onDragStart = { latestOnDraggingChange(true) },
+                onDragEnd = { latestOnDraggingChange(false) },
+                onDragCancel = { latestOnDraggingChange(false) },
+                onVerticalDrag = {change, dragAmount ->
+                    change.consume()
+                    val track = latestTrackPx
+                    if(track > 0f){
+                        val scrollDelta = ((dragAmount/track)* latestMaxScrollPx)
+                        //launch this in one drag scope instead of per event
+                        this@coroutineScope.launch {
+                            lliststate.scrollBy(scrollDelta)
+                        }
+                    }
+                }
+            )
+        }
+    }
+}
+
 @Composable
 fun VerticalScrollBar(
     lliststate: LazyListState,
@@ -212,7 +245,6 @@ fun VerticalScrollBar(
     BackgroundColor: Color = Color.LightGray,
     modifier: Modifier
 ){
-    val coroutineScope = rememberCoroutineScope()
     //Alpha of the scroll bar. if user is scrolling, it activates
     var isDragging by remember { mutableStateOf(false) }
     val targetAlpha = if(lliststate.isScrollInProgress || isDragging)1f else 0.5f
@@ -284,23 +316,11 @@ fun VerticalScrollBar(
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(lliststate){
-                        detectVerticalDragGestures(
-                            onDragStart = { isDragging = true },
-                            onDragEnd = { isDragging = false },
-                            onDragCancel = { isDragging = false },
-                            onVerticalDrag = {change, dragAmount ->
-                                change.consume()
-                                val track = latestTrackPx
-                                if(track > 0f){
-                                    val scrollDelta = ((dragAmount/track)* latestMaxScrollPx)
-                                    coroutineScope.launch {
-                                        lliststate.scrollBy(scrollDelta)
-                                    }
-                                }
-                            }
-                        )
-                    }
+                    .VertscrollBarDrag(
+                        lliststate = lliststate,
+                        scrollableTrackPx = currentmetrics.scrollableTrackPx,
+                        maxScrollPx = currentmetrics.maxScrollPx,
+                        onDraggingChange = {isDragging = it})
             ){
                 val barWidthPx = size.width * 0.9f;
 

@@ -143,6 +143,7 @@ fun RenderLevelList(levels: List<Level>, expandedOnEnter: Level) {
 
     LaunchedEffect(key1 = expandedOnEnter) {
         scope.launch {
+            //use scrollToItem for performance
             listState.animateScrollToItem(index = levels.indexOf(expandedOnEnter))
         }
     }
