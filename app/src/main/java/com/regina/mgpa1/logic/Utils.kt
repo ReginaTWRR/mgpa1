@@ -28,7 +28,7 @@ interface Searchable {
 }
 
 interface Playable {
-    fun enterGame()
+    fun onEnter()
 }
 
 //==CLASSES

@@ -39,6 +39,8 @@ class HigherLowerViewModel(
     val guessLevel = _guessLevel.asStateFlow()
     private val _nextGuessLevel = MutableStateFlow<Level?>(value = null)
 
+    private var hasRandomised = false
+
     // MainHigherLowerGame updates and resets the gameStreak
     private val _gameStreak = MutableStateFlow(value = 0)
     val gameStreak = _gameStreak.asStateFlow()
@@ -61,14 +63,18 @@ class HigherLowerViewModel(
             }
 
             randomiseLevels()
+            hasRandomised = true
         }
     }
 
-    override fun enterGame() {
+    override fun onEnter() {
         // Use .let so that the block only runs when mainPage is not null
         mainPage?.let {
             onPageChanged(newPage = it)
         }
+
+        randomiseLevels()
+        hasRandomised = true
     }
 
     fun initGame(returnOverviewPage: () -> Unit) {
@@ -83,9 +89,7 @@ class HigherLowerViewModel(
                 }
             ),
             onEnter = {
-                mainPage?.let {
-                    onPageChanged(newPage = it)
-                }
+                onEnter()
             }
         )
     }
@@ -124,6 +128,8 @@ class HigherLowerViewModel(
 
             // Increase game streak
             ++_gameStreak.value
+
+            hasRandomised = false
         } else {
             // Reset game streak
             _uiStreak.value = _gameStreak.value
@@ -139,6 +145,8 @@ class HigherLowerViewModel(
     }
 
     fun randomiseLevels() {
+        if (hasRandomised) return
+
         // When this function is called, the level list should already be loaded.
         // But do a guard just in case
         if (levelList.isEmpty()) return

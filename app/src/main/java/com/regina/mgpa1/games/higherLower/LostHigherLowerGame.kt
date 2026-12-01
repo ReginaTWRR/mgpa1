@@ -81,8 +81,7 @@ class LostHigherLowerGame(
 
                 MenuButtons(
                     playAgainOnClick = {
-                        gameViewModel.randomiseLevels()
-                        gameViewModel.onPageChanged(newPage = mainPage)
+                        gameViewModel.onEnter()
                     },
                     returnOnClick = {
                         returnOverviewPage()

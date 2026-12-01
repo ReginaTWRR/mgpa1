@@ -343,52 +343,72 @@ fun LevelRegion(
             ) {
                 Text(
                     text = header,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
-                        .background(
-                            color = MaterialTheme.colorScheme.background.copy(alpha = 0.75f)
-                        )
                         .border(
-                            width = 2.dp,
+                            width = 1.dp,
                             color = MaterialTheme.colorScheme.onBackground,
-                            shape = RoundedCornerShape(size = 10.dp)
+                            shape = RoundedCornerShape(size = 25.dp)
                         )
-                        .padding(all = 5.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.background.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(size = 25.dp)
+                        )
+                        .padding(all = 10.dp)
                 )
             }
 
-            GameLevelInfo(
-                levelName = level.name,
-                position = position,
+            Box(
+                contentAlignment = Alignment.BottomStart,
                 modifier = Modifier.weight(0.5f)
-            )
+            ) {
+                PlacementCard(
+                    levelName = level.name,
+                    position = position
+                )
+            }
         }
     }
 }
 
-// A Composable function that renders level information
+// A Composable function that renders information about a level's placement
 @Composable
-fun GameLevelInfo(
-    levelName: String, position: Int,
-    modifier: Modifier = Modifier
-) {
+fun PlacementCard(levelName: String, position: Int) {
     val positionValue = if (position > 0) position.toString() else "???"
 
-    Text(
-        text = "$levelName #$positionValue",
-        fontSize = 40.sp,
-        lineHeight = 40.sp,
-        textAlign = TextAlign.Center,
-        modifier = modifier
-            .widthIn(max = 300.dp)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onBackground,
-                shape = RoundedCornerShape(size = 10.dp)
+    Row {
+        Spacer(modifier = Modifier.width(5.dp))
+
+        Column(
+            modifier = Modifier
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    shape = RoundedCornerShape(size = 10.dp)
+                )
+                .background(
+                    color = MaterialTheme.colorScheme.background.copy(alpha = 0.75f),
+                    shape = RoundedCornerShape(size = 10.dp)
+                )
+        ) {
+            Text(
+                text = "PLACEMENT",
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(all = 5.dp)
             )
-            .background(color = MaterialTheme.colorScheme.background)
-            .padding(all = 10.dp)
-    )
+            Text(
+                text = "#$positionValue",
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.padding(all = 5.dp)
+            )
+            Text(
+                text = levelName,
+                style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.padding(all = 5.dp)
+            )
+        }
+    }
 }
 
 // A Composable function that presents the user with higher / lower choice buttons
