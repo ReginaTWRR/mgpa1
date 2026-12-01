@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -97,7 +98,6 @@ class HomeAppSection(
             ErrorHandler(errorLevel)
             return
         }
-
         val searchViewModel = viewModel<HomeSearchViewModel>(
             factory = HomeSearchViewModel.factory(
                 listViewModel = listViewModel
