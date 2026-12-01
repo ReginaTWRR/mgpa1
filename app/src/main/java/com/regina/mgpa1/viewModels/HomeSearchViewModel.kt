@@ -2,7 +2,9 @@ package com.regina.mgpa1.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.regina.mgpa1.logic.Level
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 
@@ -25,7 +27,8 @@ class HomeSearchViewModel(
     val isKeyboardActive = _isKeyboardActive.asStateFlow()
 
     // Access the view model and get the level list
-    private val _levelList = listViewModel.levelList
+    private val _levelList: StateFlow<List<Level>>
+        get() = listViewModel.levelList
     val levelList = searchText
         .combine(flow = _levelList) { text, levelList ->
             // This block will be called when the search text or level state changes
@@ -63,9 +66,7 @@ class HomeSearchViewModel(
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return HomeSearchViewModel(
-                        listViewModel = listViewModel
-                    ) as T
+                    return HomeSearchViewModel(listViewModel) as T
                 }
             }
     }

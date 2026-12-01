@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.logic.PageCode
 import com.regina.mgpa1.logic.SectionPage
+import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.Game
 import com.regina.mgpa1.viewModels.GamesSectionViewModel
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
@@ -40,7 +41,12 @@ class GamesAppSection : AppSection(header = "Games") {
         val gamesViewModel = viewModel<GamesSectionViewModel>()
         val currentPage = gamesViewModel.currentPage.collectAsState().value
 
-        val hlViewModel = viewModel<HigherLowerViewModel>()
+        val listViewModel = viewModel<DemonListViewModel>()
+
+        val hlViewModel = viewModel<HigherLowerViewModel>(
+            factory = HigherLowerViewModel.factory(listViewModel)
+        )
+
         val higherLowerGame = hlViewModel.game.collectAsState().value
 
         // Need to declare overviewPage first. Dependency in higher lower game

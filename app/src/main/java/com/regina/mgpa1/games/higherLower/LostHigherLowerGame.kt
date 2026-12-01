@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.sections.AppSection
+import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
 
 //==CLASSES
@@ -33,9 +34,16 @@ class LostHigherLowerGame(
 ) : AppSection(header = "Lost Higher/Lower") {
     @Composable
     override fun SectionLayout() {
-        val viewModel = viewModel<HigherLowerViewModel>()
-        val mainPage = viewModel.mainPage
-        val streak = viewModel.uiStreak.collectAsState().value
+        // Access the list view model
+        val listViewModel = viewModel<DemonListViewModel>()
+
+        // Access the game view model
+        val gameViewModel = viewModel<HigherLowerViewModel>(
+            factory = HigherLowerViewModel.factory(listViewModel)
+        )
+
+        val mainPage = gameViewModel.mainPage
+        val streak = gameViewModel.uiStreak.collectAsState().value
 
         if (mainPage == null)
         {
@@ -100,7 +108,7 @@ class LostHigherLowerGame(
                 ) {
                     Button(
                         onClick = {
-                            viewModel.onPageChanged(newPage = mainPage)
+                            gameViewModel.onPageChanged(newPage = mainPage)
                         },
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.onSecondary,

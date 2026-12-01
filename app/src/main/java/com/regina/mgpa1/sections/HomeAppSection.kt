@@ -95,9 +95,7 @@ class HomeAppSection(
         }
 
         val searchViewModel = viewModel<HomeSearchViewModel>(
-            factory = HomeSearchViewModel.factory(
-                listViewModel = listViewModel
-            )
+            factory = HomeSearchViewModel.factory(listViewModel)
         )
 
         val searchText = searchViewModel.searchText.collectAsState().value

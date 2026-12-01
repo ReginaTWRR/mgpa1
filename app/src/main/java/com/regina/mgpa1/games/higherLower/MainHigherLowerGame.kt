@@ -46,7 +46,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
@@ -83,8 +82,14 @@ class MainHigherLowerGame (
 ) : AppSection(header = "Main Higher/Lower") {
     @Composable
     override fun SectionLayout() {
+        // Access the list view model
+        val listViewModel = viewModel<DemonListViewModel>()
+
         // Access the game view model
-        val gameViewModel = viewModel<HigherLowerViewModel>()
+        val gameViewModel = viewModel<HigherLowerViewModel>(
+            factory = HigherLowerViewModel.factory(listViewModel)
+        )
+
         val currentPage = gameViewModel.currentPage.collectAsState().value
 
         // Define the main page
@@ -92,7 +97,8 @@ class MainHigherLowerGame (
             code = HigherLowerPageCode.MAINHIGHERLOWER,
             content = {
                 MainContent(
-                    gameViewModel, gameViewModel.lostPage, returnOverviewPage
+                    gameViewModel, listViewModel,
+                    gameViewModel.lostPage, returnOverviewPage
                 )
             }
         )
@@ -134,13 +140,17 @@ class MainHigherLowerGame (
 @Composable
 fun MainContent(
     gameViewModel: HigherLowerViewModel,
+    listViewModel: DemonListViewModel,
     lostPage: HigherLowerPage?,
     returnOverviewPage: () -> Unit
 ) {
+    val knownLevel = gameViewModel.knownLevel.collectAsState().value
+    val unknownLevel = gameViewModel.unknownLevel.collectAsState().value
+    val nextUnknownLevel = gameViewModel.nextUnknownLevel.collectAsState().value
     val streak = gameViewModel.gameStreak.collectAsState().value
+    val shouldShowPanel = gameViewModel.shouldShowPanel.collectAsState().value
 
     // Access the list view model and get the 2 random levels
-    val listViewModel = viewModel<DemonListViewModel>()
     val levelList by listViewModel.levelList.collectAsState()
 
     if(levelList.isEmpty()) return
@@ -164,63 +174,38 @@ fun MainContent(
         return
     }
 
-    if (lostPage == null) {
-        preLoadedUI()
-        return
-    }
-
-    var knownLevel by rememberSaveable {
-        mutableStateOf<Level?>(value = null)
-    }
-    var unknownLevel by rememberSaveable {
-        mutableStateOf<Level?>(value = null)
-    }
-    var nextUnknownLevel by rememberSaveable {
-        mutableStateOf<Level?>(value = null)
-    }
-
     // LaunchedEffect: This block of code runs when levelList changes
     // (i.e. Finishes loading)
     LaunchedEffect(key1 = levelList) {
         if (levelList.size >= 3) {
             if (knownLevel == null || unknownLevel == null || nextUnknownLevel == null) {
-                // Kotlin functions to randomise the list and get 3 DIFFERENT
-                // values from it
-                val randomLevels = levelList.shuffled().take(n = 3)
-
-                knownLevel = randomLevels[0]
-                unknownLevel = randomLevels[1]
-                nextUnknownLevel = randomLevels[2]
+                gameViewModel.randomiseLevels()
             }
         }
     }
 
-    // Need val versions of the known and unknown levels to allow for smart-casting
-    val currentKnownLevel = knownLevel
-    val currentUnknownLevel = unknownLevel
-
-    if (currentKnownLevel == null || currentUnknownLevel == null) {
+    if (
+        lostPage == null ||
+        knownLevel == null || unknownLevel == null
+    ) {
         preLoadedUI()
         return
     }
 
-    val knownPos = currentKnownLevel.position
-    val unknownPos = currentUnknownLevel.position
+    val knownPos = knownLevel.position
+    val unknownPos = unknownLevel.position
 
     if (knownPos == null || unknownPos == null) {
         RenderMessage(
-            text = "Game failed to load",
+            text = "Game failed to load.",
             modifier = Modifier.fillMaxWidth()
         )
         return
     }
 
+    // To render "???" when uiUnknownPos = -1
     var uiUnknownPos by remember {
         mutableIntStateOf(value = -1)
-    }
-
-    var shouldShowPanel by remember {
-        mutableStateOf(value = false)
     }
 
     BackHandler {
@@ -248,18 +233,18 @@ fun MainContent(
                 .fillMaxWidth()
 
             //Stat tracker region
-            GameStreak(streak)
+            StreakTracker(streak)
 
             //Known Region
-            KnownRegion(boxModifier, knownLevel = currentKnownLevel, knownPos)
+            KnownRegion(knownLevel, knownPos, boxModifier)
 
             //Unknown Region
             UnknownRegion(
-                boxModifier,
-                currentUnknownLevel, uiUnknownPos,
+                unknownLevel, uiUnknownPos,
                 onClick = {
-                    shouldShowPanel = true
-                }
+                    gameViewModel.onPanelShow()
+                },
+                boxModifier
             )
         }
 
@@ -269,37 +254,9 @@ fun MainContent(
             exit = slideOutVertically() + shrinkVertically() + fadeOut()
         ) {
             ChoicePanel(
-                unknownLevel = currentUnknownLevel, knownLevel = currentKnownLevel,
+                unknownLevel, knownLevel,
                 onChoiceMade = { choice ->
-                    shouldShowPanel = false
-
-                    if (choice == UserChoice.NONE) return@ChoicePanel
-
-                    val isChoiceCorrect = evaluateChoice(
-                        choice, unknownPos, knownPos
-                    )
-
-                    // Respond to the evaluation
-                    if (isChoiceCorrect) {
-                        // Go next round
-                        knownLevel = unknownLevel
-                        unknownLevel = nextUnknownLevel
-
-                        // Get random from the list that
-                        // excludes knownLevel & unknownLevel
-                        nextUnknownLevel = levelList.filter{
-                            it.id != knownLevel?.id && it.id != unknownLevel?.id
-                        }.randomOrNull()
-
-                        // Increase streak
-                        gameViewModel.onStreakIncreased()
-                    } else {
-                        // Reset streak
-                        gameViewModel.onStreakReset()
-
-                        // Go to the game lost page
-                        gameViewModel.onPageChanged(newPage = lostPage)
-                    }
+                    gameViewModel.onChoiceMade(choice)
                 }
             )
         }
@@ -308,7 +265,7 @@ fun MainContent(
 
 // A Composable function that renders the game streak
 @Composable
-fun GameStreak(streak: Int) {
+fun StreakTracker(streak: Int) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -331,7 +288,10 @@ fun GameStreak(streak: Int) {
 
 // A Composable function that renders the known region
 @Composable
-fun KnownRegion(modifier: Modifier, knownLevel: Level, knownPos: Int) {
+fun KnownRegion(
+    knownLevel: Level, knownPos: Int,
+    modifier: Modifier
+) {
     var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
 
     Box(
@@ -372,9 +332,8 @@ fun KnownRegion(modifier: Modifier, knownLevel: Level, knownPos: Int) {
 // A Composable function that renders the unknown region
 @Composable
 fun UnknownRegion(
-    modifier: Modifier,
-    unknownLevel: Level, uiUnknownPos: Int,
-    onClick: () -> Unit
+    unknownLevel: Level, uiUnknownPos: Int, onClick: () -> Unit,
+    modifier: Modifier
 ) {
     var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
 
