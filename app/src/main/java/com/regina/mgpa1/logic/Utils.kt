@@ -49,7 +49,10 @@ enum class PageCode {
 
 // A Composable function to render a level's name and position
 @Composable
-fun LevelName(level: Level, textColor: Color, modifier: Modifier) {
+fun LevelName(
+    level: Level, textColor: Color,
+    modifier: Modifier = Modifier
+) {
     Text(
         text = "#${level.position} - ${level.name}",
         color = textColor,
