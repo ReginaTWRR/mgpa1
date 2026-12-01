@@ -243,29 +243,12 @@ fun MainContent(
                 .background(Color("#2E2E5A".toColorInt()))
                 .border(
                     width = 2.dp,
-                    color = Color("#252535".toColorInt())
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 )
                 .fillMaxWidth()
 
             //Stat tracker region
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .background(Color("#1f2154".toColorInt()))
-                    .fillMaxWidth()
-            ) {
-                Text(
-                    text = "Streak:",
-                    style = MaterialTheme.typography.headlineLarge,
-                    modifier = Modifier.padding(all = 10.dp)
-                )
-                Spacer(modifier = Modifier.width(5.dp))
-
-                AnimatedNumber(
-                    number = streak,
-                    style = MaterialTheme.typography.headlineLarge
-                )
-            }
+            GameStreak(streak)
 
             //Known Region
             KnownRegion(boxModifier, knownLevel = currentKnownLevel, knownPos)
@@ -320,6 +303,29 @@ fun MainContent(
                 }
             )
         }
+    }
+}
+
+// A Composable function that renders the game streak
+@Composable
+fun GameStreak(streak: Int) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .background(color = MaterialTheme.colorScheme.secondaryContainer)
+            .fillMaxWidth()
+    ) {
+        Text(
+            text = "Streak:",
+            style = MaterialTheme.typography.headlineLarge,
+            modifier = Modifier.padding(all = 10.dp)
+        )
+        Spacer(modifier = Modifier.width(5.dp))
+
+        AnimatedNumber(
+            number = streak,
+            style = MaterialTheme.typography.headlineLarge
+        )
     }
 }
 

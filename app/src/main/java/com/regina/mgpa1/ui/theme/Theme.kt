@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     background = DarkBackground,
     onBackground = DarkOnBackground,
+    secondaryContainer = DarkSecondaryContainer,
     onSecondary = DarkOnSecondary,
     inverseSurface = DarkInverseSurface,
     inversePrimary = DarkInversePrimary
@@ -21,6 +22,7 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     background = LightBackground,
     onBackground = LightOnBackground,
+    secondaryContainer = LightSecondaryContainer,
     onSecondary = LightOnSecondary,
     inverseSurface = LightInverseSurface,
     inversePrimary = LightInversePrimary
