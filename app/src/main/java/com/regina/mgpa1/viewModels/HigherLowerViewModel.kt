@@ -3,6 +3,7 @@ package com.regina.mgpa1.viewModels
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.regina.mgpa1.games.higherLower.MainHigherLowerGame
 import com.regina.mgpa1.games.higherLower.evaluateChoice
 import com.regina.mgpa1.logic.Level
@@ -11,6 +12,8 @@ import com.regina.mgpa1.logic.Playable
 import com.regina.mgpa1.logic.SectionPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 //==CLASSES
 
@@ -32,10 +35,9 @@ class HigherLowerViewModel(
 
     private val _knownLevel = MutableStateFlow<Level?>(value = null)
     val knownLevel = _knownLevel.asStateFlow()
-    private val _unknownLevel = MutableStateFlow<Level?>(value = null)
-    val unknownLevel = _unknownLevel.asStateFlow()
-    private val _nextUnknownLevel = MutableStateFlow<Level?>(value = null)
-    val nextUnknownLevel = _nextUnknownLevel.asStateFlow()
+    private val _guessLevel = MutableStateFlow<Level?>(value = null)
+    val guessLevel = _guessLevel.asStateFlow()
+    private val _nextGuessLevel = MutableStateFlow<Level?>(value = null)
 
     // MainHigherLowerGame updates and resets the gameStreak
     private val _gameStreak = MutableStateFlow(value = 0)
@@ -47,6 +49,20 @@ class HigherLowerViewModel(
 
     private val _shouldShowPanel = MutableStateFlow(value = false)
     val shouldShowPanel = _shouldShowPanel.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            // .first is a suspending function that collects the flow, checks each value
+            // against our condition, and returns the first value that matches. In this
+            // case, when our list's size is >= 3, we exit the first block and
+            // randomise the levels.
+            listViewModel.levelList.first{
+                it.size >= 3
+            }
+
+            randomiseLevels()
+        }
+    }
 
     override fun enterGame() {
         // Use .let so that the block only runs when mainPage is not null
@@ -74,45 +90,36 @@ class HigherLowerViewModel(
         )
     }
 
-    fun randomiseLevels() {
-        // Kotlin functions to randomise the list and get 3 DIFFERENT values from it
-        val randomLevels = levelList.shuffled().take(n = 3)
-
-        _knownLevel.value = randomLevels[0]
-        _unknownLevel.value = randomLevels[1]
-        _nextUnknownLevel.value = randomLevels[2]
-    }
-
     fun onChoiceMade(choice: UserChoice) {
         _shouldShowPanel.value = false
 
         if (choice == UserChoice.NONE) return
 
         val knownLevel = _knownLevel.value
-        val unknownLevel = _unknownLevel.value
-        val nextUnknownLevel = _nextUnknownLevel.value
+        val guessLevel = _guessLevel.value
+        val nextGuessLevel = _nextGuessLevel.value
 
-        if (knownLevel == null || unknownLevel == null || nextUnknownLevel == null) return
+        if (knownLevel == null || guessLevel == null || nextGuessLevel == null) return
 
-        val unknownPos = unknownLevel.position
+        val guessPos = guessLevel.position
         val knownPos = knownLevel.position
 
-        if (unknownPos == null || knownPos == null) return
+        if (guessPos == null || knownPos == null) return
 
         val isChoiceCorrect = evaluateChoice(
-            choice, unknownPos, knownPos
+            choice, guessPos, knownPos
         )
 
         // Respond to the evaluation
         if (isChoiceCorrect) {
             // Go next round
-            _knownLevel.value = unknownLevel
-            _unknownLevel.value = nextUnknownLevel
+            _knownLevel.value = guessLevel
+            _guessLevel.value = nextGuessLevel
 
             // Get random from the list that
             // excludes knownLevel & unknownLevel
-            _nextUnknownLevel.value = levelList.filter{
-                it.id != knownLevel.id && it.id != unknownLevel.id
+            _nextGuessLevel.value = levelList.filter{
+                it.id != knownLevel.id && it.id != guessLevel.id
             }.randomOrNull()
 
             // Increase game streak
@@ -129,6 +136,19 @@ class HigherLowerViewModel(
                 onPageChanged(newPage = newPage)
             }
         }
+    }
+
+    fun randomiseLevels() {
+        // When this function is called, the level list should already be loaded.
+        // But do a guard just in case
+        if (levelList.isEmpty()) return
+
+        // Kotlin functions to randomise the list and get 3 DIFFERENT values from it
+        val randomLevels = levelList.shuffled().take(n = 3)
+
+        _knownLevel.value = randomLevels[0]
+        _guessLevel.value = randomLevels[1]
+        _nextGuessLevel.value = randomLevels[2]
     }
 
     fun onPageChanged(newPage: HigherLowerPage) {

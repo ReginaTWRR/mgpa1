@@ -76,71 +76,89 @@ class LostHigherLowerGame(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                    modifier = Modifier
-                        .padding(horizontal = 100.dp)
-                        .border(
-                            width = 2.dp,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            shape = RoundedCornerShape(size = 10.dp)
-                        )
-                ) {
-                    Text(
-                        text = "FINAL STREAK",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(all = 10.dp)
-                    )
-                    Spacer(modifier = Modifier.height(5.dp))
-
-                    Text(
-                        text = "$streak",
-                        style = MaterialTheme.typography.displayLarge,
-                        modifier = Modifier.padding(all = 10.dp)
-                    )
-                }
+                FinalStreak(streak)
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Button(
-                        onClick = {
-                            gameViewModel.onPageChanged(newPage = mainPage)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.onSecondary,
-                            contentColor = MaterialTheme.colorScheme.inverseSurface
-                        ),
-                        modifier = Modifier.width(200.dp)
-                    ) {
-                        Text(
-                            text = "Play Again",
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                MenuButtons(
+                    playAgainOnClick = {
+                        gameViewModel.randomiseLevels()
+                        gameViewModel.onPageChanged(newPage = mainPage)
+                    },
+                    returnOnClick = {
+                        returnOverviewPage()
                     }
-                    Spacer(modifier = Modifier.height(5.dp))
-
-                    Button(
-                        onClick = {
-                            returnOverviewPage()
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.inverseSurface,
-                            contentColor = MaterialTheme.colorScheme.background
-                        ),
-                        modifier = Modifier.width(200.dp)
-                    ) {
-                        Text(
-                            text = "Return to Menu",
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
+                )
                 Spacer(modifier = Modifier.height(10.dp))
             }
+        }
+    }
+}
+
+//==FUNCTIONS
+
+// A Composable function to render the final streak
+@Composable
+fun FinalStreak(streak: Int) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .padding(horizontal = 100.dp)
+            .border(
+                width = 2.dp,
+                color = MaterialTheme.colorScheme.onBackground,
+                shape = RoundedCornerShape(size = 10.dp)
+            )
+    ) {
+        Text(
+            text = "FINAL STREAK",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(all = 10.dp)
+        )
+        Spacer(modifier = Modifier.height(5.dp))
+
+        Text(
+            text = "$streak",
+            style = MaterialTheme.typography.displayLarge,
+            modifier = Modifier.padding(all = 10.dp)
+        )
+    }
+}
+
+// A Composable function to render the menu buttons
+@Composable
+fun MenuButtons(playAgainOnClick: () -> Unit, returnOnClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Button(
+            onClick = playAgainOnClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onSecondary,
+                contentColor = MaterialTheme.colorScheme.inverseSurface
+            ),
+            modifier = Modifier.width(200.dp)
+        ) {
+            Text(
+                text = "Play Again",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+        Spacer(modifier = Modifier.height(5.dp))
+
+        Button(
+            onClick = returnOnClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.inverseSurface,
+                contentColor = MaterialTheme.colorScheme.background
+            ),
+            modifier = Modifier.width(200.dp)
+        ) {
+            Text(
+                text = "Return to Menu",
+                style = MaterialTheme.typography.labelLarge
+            )
         }
     }
 }

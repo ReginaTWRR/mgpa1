@@ -3,7 +3,9 @@ package com.regina.mgpa1.games.higherLower
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.expandVertically
@@ -27,6 +29,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -40,7 +43,6 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -145,8 +147,7 @@ fun MainContent(
     returnOverviewPage: () -> Unit
 ) {
     val knownLevel = gameViewModel.knownLevel.collectAsState().value
-    val unknownLevel = gameViewModel.unknownLevel.collectAsState().value
-    val nextUnknownLevel = gameViewModel.nextUnknownLevel.collectAsState().value
+    val guessLevel = gameViewModel.guessLevel.collectAsState().value
     val streak = gameViewModel.gameStreak.collectAsState().value
     val shouldShowPanel = gameViewModel.shouldShowPanel.collectAsState().value
 
@@ -174,28 +175,18 @@ fun MainContent(
         return
     }
 
-    // LaunchedEffect: This block of code runs when levelList changes
-    // (i.e. Finishes loading)
-    LaunchedEffect(key1 = levelList) {
-        if (levelList.size >= 3) {
-            if (knownLevel == null || unknownLevel == null || nextUnknownLevel == null) {
-                gameViewModel.randomiseLevels()
-            }
-        }
-    }
-
     if (
         lostPage == null ||
-        knownLevel == null || unknownLevel == null
+        knownLevel == null || guessLevel == null
     ) {
         preLoadedUI()
         return
     }
 
     val knownPos = knownLevel.position
-    val unknownPos = unknownLevel.position
+    val guessPos = guessLevel.position
 
-    if (knownPos == null || unknownPos == null) {
+    if (knownPos == null || guessPos == null) {
         RenderMessage(
             text = "Game failed to load.",
             modifier = Modifier.fillMaxWidth()
@@ -203,8 +194,8 @@ fun MainContent(
         return
     }
 
-    // To render "???" when uiUnknownPos = -1
-    var uiUnknownPos by remember {
+    // To render "???" when uiGuessPos = -1
+    var uiGuessPos by remember {
         mutableIntStateOf(value = -1)
     }
 
@@ -222,29 +213,33 @@ fun MainContent(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            //Modifier Values(I placed box mod here cus the weight var is only accesible in the column)
-            val boxModifier: Modifier = Modifier
-                .weight(0.5f)
-                .background(Color("#2E2E5A".toColorInt()))
-                .border(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.secondaryContainer
-                )
-                .fillMaxWidth()
-
             //Stat tracker region
             StreakTracker(streak)
 
             //Known Region
-            KnownRegion(knownLevel, knownPos, boxModifier)
+            LevelRegion(
+                modifier = Modifier.weight(0.5f),
+                header = "KNOWN",
+                level = knownLevel,
+                position = knownPos,
+                transitionSpec = {
+                (slideInVertically { height -> height * 2 } + fadeIn() togetherWith
+                        slideOutVertically { height -> -height } + fadeOut())
+                    .using(
+                        SizeTransform(clip = false)
+                    )
+                }
+            )
 
-            //Unknown Region
-            UnknownRegion(
-                unknownLevel, uiUnknownPos,
+            //Guess Region
+            LevelRegion(
+                modifier = Modifier.weight(0.5f),
+                header = "GUESS",
+                level = guessLevel,
+                position = uiGuessPos,
                 onClick = {
                     gameViewModel.onPanelShow()
-                },
-                boxModifier
+                }
             )
         }
 
@@ -254,7 +249,7 @@ fun MainContent(
             exit = slideOutVertically() + shrinkVertically() + fadeOut()
         ) {
             ChoicePanel(
-                unknownLevel, knownLevel,
+                guessLevel, knownLevel,
                 onChoiceMade = { choice ->
                     gameViewModel.onChoiceMade(choice)
                 }
@@ -286,63 +281,29 @@ fun StreakTracker(streak: Int) {
     }
 }
 
-// A Composable function that renders the known region
+// A Composable function that renders a level region
 @Composable
-fun KnownRegion(
-    knownLevel: Level, knownPos: Int,
-    modifier: Modifier
+fun LevelRegion(
+    modifier: Modifier,
+    header: String,
+    level: Level,
+    position: Int,
+    // Since we are using a URL (imageRequest) as the targetState for the animation,
+    // we pass in a String as the AnimatedContent animates between different strings.
+    transitionSpec: AnimatedContentTransitionScope<String>.() -> ContentTransform = {
+        fadeIn() togetherWith fadeOut()
+    },
+    onClick: () -> Unit = {}
 ) {
     var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-    ) {
-        // Loading the background image - Shld place error images here
-        val imageRequest: String = GetLevelThumbnail(LevelID = knownLevel.level_id)
-
-        AnimatedContent(
-            targetState = imageRequest,
-            transitionSpec = {
-                (slideInVertically { height -> height * 2 } + fadeIn() togetherWith
-                        slideOutVertically { height -> -height } + fadeOut())
-                    .using(
-                        SizeTransform(clip = false)
-                    )
-            }
-        ) { targetRequest ->
-            AsyncImage(
-                model = targetRequest,
-                contentDescription = "Thumbnail",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-                onLoading = {imageLoading = true},
-                onError =  {imageLoading = false},
-                onSuccess =  {imageLoading = false}
-            )
-        }
-
-        GameLevelInfo(
-            levelName = knownLevel.name,
-            position = knownPos
-        )
-    }
-}
-
-// A Composable function that renders the unknown region
-@Composable
-fun UnknownRegion(
-    unknownLevel: Level, uiUnknownPos: Int, onClick: () -> Unit,
-    modifier: Modifier
-) {
-    var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
+            .background(Color("#2E2E5A".toColorInt()))
             .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.onBackground,
+                width = 2.dp,
+                color = MaterialTheme.colorScheme.secondaryContainer,
                 shape = RoundedCornerShape(size = 10.dp)
             )
             .clickable {
@@ -351,15 +312,14 @@ fun UnknownRegion(
                     onClick()
                 }
             }
+            .fillMaxSize()
     ) {
         // Loading the background image
-        val imageRequest: String = GetLevelThumbnail(LevelID = unknownLevel.level_id)
+        val imageRequest: String = GetLevelThumbnail(LevelID = level.level_id)
 
         AnimatedContent(
             targetState = imageRequest,
-            transitionSpec = {
-                fadeIn() togetherWith fadeOut()
-            }
+            transitionSpec = transitionSpec
         ) { targetRequest ->
             AsyncImage(
                 model = targetRequest,
@@ -372,16 +332,46 @@ fun UnknownRegion(
             )
         }
 
-        GameLevelInfo(
-            levelName = unknownLevel.name,
-            position = uiUnknownPos
-        )
+        Column(
+            modifier = Modifier.fillMaxHeight(fraction = 0.95f)
+        ) {
+            Box(
+                contentAlignment = Alignment.TopCenter,
+                modifier = Modifier
+                    .weight(0.5f)
+                    .fillMaxSize()
+            ) {
+                Text(
+                    text = header,
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier
+                        .background(
+                            color = MaterialTheme.colorScheme.background.copy(alpha = 0.75f)
+                        )
+                        .border(
+                            width = 2.dp,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            shape = RoundedCornerShape(size = 10.dp)
+                        )
+                        .padding(all = 5.dp)
+                )
+            }
+
+            GameLevelInfo(
+                levelName = level.name,
+                position = position,
+                modifier = Modifier.weight(0.5f)
+            )
+        }
     }
 }
 
 // A Composable function that renders level information
 @Composable
-fun GameLevelInfo(levelName: String, position: Int) {
+fun GameLevelInfo(
+    levelName: String, position: Int,
+    modifier: Modifier = Modifier
+) {
     val positionValue = if (position > 0) position.toString() else "???"
 
     Text(
@@ -389,7 +379,7 @@ fun GameLevelInfo(levelName: String, position: Int) {
         fontSize = 40.sp,
         lineHeight = 40.sp,
         textAlign = TextAlign.Center,
-        modifier = Modifier
+        modifier = modifier
             .widthIn(max = 300.dp)
             .border(
                 width = 1.dp,
@@ -404,7 +394,7 @@ fun GameLevelInfo(levelName: String, position: Int) {
 // A Composable function that presents the user with higher / lower choice buttons
 @Composable
 fun ChoicePanel(
-    unknownLevel: Level, knownLevel: Level, onChoiceMade: (UserChoice) -> Unit
+    guessLevel: Level, knownLevel: Level, onChoiceMade: (UserChoice) -> Unit
 ) {
     BackHandler {
         onChoiceMade(UserChoice.NONE)
@@ -422,7 +412,7 @@ fun ChoicePanel(
             )
             .background(color = MaterialTheme.colorScheme.background)
     ) {
-        val unknownGradient = listOf(
+        val guessGradient = listOf(
             MaterialTheme.colorScheme.onSecondary,
             MaterialTheme.colorScheme.onBackground
         )
@@ -458,7 +448,7 @@ fun ChoicePanel(
                 FlowRow {
                     StandardTitle(text = "Is")
                     Spacer(modifier = Modifier.width(5.dp))
-                    BrushTitle(text = unknownLevel.name, colors = unknownGradient)
+                    BrushTitle(text = guessLevel.name, colors = guessGradient)
                 }
                 Spacer(modifier = Modifier.height(5.dp))
 
@@ -536,12 +526,12 @@ fun ChoiceButton(
 
 // A function that evaluates whether the user's choice is correct
 fun evaluateChoice(
-    choice: UserChoice, unknownPos: Int, knownPos: Int
+    choice: UserChoice, guessPos: Int, knownPos: Int
 ): Boolean {
     // Note: We are evaluating RANKINGS. Higher pos = smaller int
     return when (choice) {
-        UserChoice.HIGHER -> (unknownPos < knownPos)
-        UserChoice.LOWER -> (unknownPos > knownPos)
+        UserChoice.HIGHER -> (guessPos < knownPos)
+        UserChoice.LOWER -> (guessPos > knownPos)
         else -> false
     }
 }
