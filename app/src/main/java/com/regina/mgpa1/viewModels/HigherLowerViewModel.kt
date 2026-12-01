@@ -20,10 +20,14 @@ class HigherLowerViewModel : ViewModel(), Playable {
     var mainPage: HigherLowerPage? = null
     var lostPage: HigherLowerPage? = null
 
-    // MainHigherLowerGame gets to update the streak,
-    // LostHigherLowerGame just reads the value
-    private val _streak = MutableStateFlow(value = 0)
-    val streak = _streak.asStateFlow()
+    // MainHigherLowerGame updates and resets the gameStreak
+    private val _gameStreak = MutableStateFlow(value = 0)
+    val gameStreak = _gameStreak.asStateFlow()
+
+    // LostHigherLowerGame reads the uiStreak (Which saves the value of the gameStreak
+    // after it is reset to 0)
+    private val _uiStreak = MutableStateFlow(value = 0)
+    val uiStreak = _uiStreak.asStateFlow()
 
     override fun enterGame() {
         // Use .let so that the block only runs when mainPage is not null
@@ -56,11 +60,12 @@ class HigherLowerViewModel : ViewModel(), Playable {
     }
 
     fun onStreakIncreased() {
-        ++_streak.value
+        ++_gameStreak.value
     }
 
     fun onStreakReset() {
-        _streak.value = 0
+        _uiStreak.value = _gameStreak.value
+        _gameStreak.value = 0
     }
 }
 

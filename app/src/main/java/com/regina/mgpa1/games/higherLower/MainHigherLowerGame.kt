@@ -137,7 +137,7 @@ fun MainContent(
     lostPage: HigherLowerPage?,
     returnOverviewPage: () -> Unit
 ) {
-    val streak = gameViewModel.streak.collectAsState().value
+    val streak = gameViewModel.gameStreak.collectAsState().value
 
     // Access the list view model and get the 2 random levels
     val listViewModel = viewModel<DemonListViewModel>()

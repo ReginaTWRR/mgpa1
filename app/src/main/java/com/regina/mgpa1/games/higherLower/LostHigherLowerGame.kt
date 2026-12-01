@@ -35,7 +35,7 @@ class LostHigherLowerGame(
     override fun SectionLayout() {
         val viewModel = viewModel<HigherLowerViewModel>()
         val mainPage = viewModel.mainPage
-        val streak = viewModel.streak.collectAsState().value
+        val streak = viewModel.uiStreak.collectAsState().value
 
         if (mainPage == null)
         {
