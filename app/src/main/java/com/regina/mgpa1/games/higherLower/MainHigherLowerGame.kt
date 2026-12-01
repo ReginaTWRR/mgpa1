@@ -8,6 +8,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -32,7 +35,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -43,6 +45,7 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -53,9 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
@@ -75,6 +76,8 @@ import com.regina.mgpa1.viewModels.HigherLowerPage
 import com.regina.mgpa1.viewModels.HigherLowerPageCode
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
 import com.regina.mgpa1.viewModels.UserChoice
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 
 //==CLASSES
 
@@ -148,6 +151,7 @@ fun MainContent(
 ) {
     val knownLevel = gameViewModel.knownLevel.collectAsState().value
     val guessLevel = gameViewModel.guessLevel.collectAsState().value
+    val isRevealing = gameViewModel.isRevealing.collectAsState().value
     val streak = gameViewModel.gameStreak.collectAsState().value
     val shouldShowPanel = gameViewModel.shouldShowPanel.collectAsState().value
 
@@ -194,11 +198,6 @@ fun MainContent(
         return
     }
 
-    // To render "???" when uiGuessPos = -1
-    var uiGuessPos by remember {
-        mutableIntStateOf(value = -1)
-    }
-
     BackHandler {
         // Go back to the Games section
         returnOverviewPage()
@@ -236,9 +235,13 @@ fun MainContent(
                 modifier = Modifier.weight(0.5f),
                 header = "GUESS",
                 level = guessLevel,
-                position = uiGuessPos,
+                position = guessPos,
+                isRevealing = isRevealing,
                 onClick = {
                     gameViewModel.onPanelShow()
+                },
+                onAnimationFinished = {
+                    gameViewModel.onAnimationFinished()
                 }
             )
         }
@@ -288,12 +291,14 @@ fun LevelRegion(
     header: String,
     level: Level,
     position: Int,
+    isRevealing: Boolean = false,
     // Since we are using a URL (imageRequest) as the targetState for the animation,
     // we pass in a String as the AnimatedContent animates between different strings.
     transitionSpec: AnimatedContentTransitionScope<String>.() -> ContentTransform = {
         fadeIn() togetherWith fadeOut()
     },
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onAnimationFinished: (() -> Unit)? = null
 ) {
     var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
 
@@ -364,7 +369,9 @@ fun LevelRegion(
             ) {
                 PlacementCard(
                     levelName = level.name,
-                    position = position
+                    position = position,
+                    isRevealing = isRevealing,
+                    onAnimationFinished = onAnimationFinished
                 )
             }
         }
@@ -373,8 +380,11 @@ fun LevelRegion(
 
 // A Composable function that renders information about a level's placement
 @Composable
-fun PlacementCard(levelName: String, position: Int) {
-    val positionValue = if (position > 0) position.toString() else "???"
+fun PlacementCard(
+    levelName: String, position: Int, isRevealing: Boolean = false,
+    onAnimationFinished: (() -> Unit)? = null
+) {
+    val positionValue = if (!isRevealing) position.toString() else "???"
 
     Row {
         Spacer(modifier = Modifier.width(5.dp))
@@ -397,11 +407,25 @@ fun PlacementCard(levelName: String, position: Int) {
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.padding(all = 5.dp)
             )
-            Text(
-                text = "#$positionValue",
-                style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.padding(all = 5.dp)
-            )
+
+            Row {
+                Text(
+                    text = "#",
+                    style = MaterialTheme.typography.headlineLarge,
+                    modifier = Modifier.padding(all = 5.dp)
+                )
+
+                if (onAnimationFinished != null) {
+                    AnimatedPositionReveal(position, isRevealing, onAnimationFinished)
+                } else {
+                    Text(
+                        text = positionValue,
+                        style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier.padding(all = 5.dp)
+                    )
+                }
+            }
+
             Text(
                 text = levelName,
                 style = MaterialTheme.typography.headlineLarge,
@@ -409,6 +433,50 @@ fun PlacementCard(levelName: String, position: Int) {
             )
         }
     }
+}
+
+// A Composable function that renders the position reveal animation
+@Composable
+fun AnimatedPositionReveal(
+    position: Int, isRevealing: Boolean, onAnimationFinished: () -> Unit
+) {
+    val randomNumber = remember {
+        (100..999).random()
+    }
+
+    val animatedPosition = remember {
+        Animatable(initialValue = position.toFloat())
+    }
+
+    LaunchedEffect(key1 = isRevealing) {
+        if (!isRevealing) {
+            animatedPosition.snapTo(targetValue = randomNumber.toFloat())
+            return@LaunchedEffect
+        }
+
+        animatedPosition.animateTo(
+            targetValue = position.toFloat(),
+            animationSpec = tween(
+                durationMillis = 1000,
+                delayMillis = 50,
+                easing = LinearEasing
+            )
+        )
+
+        // Have a short delay after the animation finishes
+        delay(timeMillis = 500)
+
+        onAnimationFinished()
+    }
+
+    val animatedValue = animatedPosition.value.roundToInt()
+    val positionValue = if (isRevealing) animatedValue.toString() else "???"
+
+    Text(
+        text = positionValue,
+        style = MaterialTheme.typography.headlineLarge,
+        modifier = Modifier.padding(all = 5.dp)
+    )
 }
 
 // A Composable function that presents the user with higher / lower choice buttons
@@ -541,17 +609,5 @@ fun ChoiceButton(
             contentDescription = contentDescription,
             modifier = Modifier.fillMaxSize(fraction = 0.75f)
         )
-    }
-}
-
-// A function that evaluates whether the user's choice is correct
-fun evaluateChoice(
-    choice: UserChoice, guessPos: Int, knownPos: Int
-): Boolean {
-    // Note: We are evaluating RANKINGS. Higher pos = smaller int
-    return when (choice) {
-        UserChoice.HIGHER -> (guessPos < knownPos)
-        UserChoice.LOWER -> (guessPos > knownPos)
-        else -> false
     }
 }

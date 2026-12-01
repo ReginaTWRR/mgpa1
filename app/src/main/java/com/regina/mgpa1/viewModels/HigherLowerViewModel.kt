@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.regina.mgpa1.games.higherLower.MainHigherLowerGame
-import com.regina.mgpa1.games.higherLower.evaluateChoice
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.PageCode
 import com.regina.mgpa1.logic.Playable
@@ -40,6 +39,12 @@ class HigherLowerViewModel(
     private val _nextGuessLevel = MutableStateFlow<Level?>(value = null)
 
     private var hasRandomised = false
+
+    private var userChoice = UserChoice.NONE
+
+    // Boolean flag to track whether we are currently revealing the guess level's position
+    private val _isRevealing = MutableStateFlow(value = false)
+    val isRevealing = _isRevealing.asStateFlow()
 
     // MainHigherLowerGame updates and resets the gameStreak
     private val _gameStreak = MutableStateFlow(value = 0)
@@ -95,9 +100,38 @@ class HigherLowerViewModel(
     }
 
     fun onChoiceMade(choice: UserChoice) {
+        recordChoice(choice)
+    }
+
+    // A function that gets the "3" random levels that we want to access for the game
+    private fun randomiseLevels() {
+        if (hasRandomised) return
+
+        // When this function is called, the level list should already be loaded.
+        // But do a guard just in case
+        if (levelList.isEmpty()) return
+
+        // Kotlin functions to randomise the list and get 3 DIFFERENT values from it
+        val randomLevels = levelList.shuffled().take(n = 3)
+
+        _knownLevel.value = randomLevels[0]
+        _guessLevel.value = randomLevels[1]
+        _nextGuessLevel.value = randomLevels[2]
+    }
+
+    // A function that records the user's choice
+    private fun recordChoice(choice: UserChoice) {
         _shouldShowPanel.value = false
 
         if (choice == UserChoice.NONE) return
+
+        userChoice = choice
+        _isRevealing.value = true
+    }
+
+    // A function that resolves when the user makes a choice
+    private fun resolveChoice() {
+        if (userChoice == UserChoice.NONE) return
 
         val knownLevel = _knownLevel.value
         val guessLevel = _guessLevel.value
@@ -111,7 +145,7 @@ class HigherLowerViewModel(
         if (guessPos == null || knownPos == null) return
 
         val isChoiceCorrect = evaluateChoice(
-            choice, guessPos, knownPos
+            userChoice, guessPos, knownPos
         )
 
         // Respond to the evaluation
@@ -142,21 +176,25 @@ class HigherLowerViewModel(
                 onPageChanged(newPage = newPage)
             }
         }
+
+        userChoice = UserChoice.NONE
     }
 
-    fun randomiseLevels() {
-        if (hasRandomised) return
+    // A function that evaluates whether the user's choice is correct
+    private fun evaluateChoice(
+        choice: UserChoice, guessPos: Int, knownPos: Int
+    ): Boolean {
+        // Note: We are evaluating RANKINGS. Higher pos = smaller int
+        return when (choice) {
+            UserChoice.HIGHER -> (guessPos < knownPos)
+            UserChoice.LOWER -> (guessPos > knownPos)
+            else -> false
+        }
+    }
 
-        // When this function is called, the level list should already be loaded.
-        // But do a guard just in case
-        if (levelList.isEmpty()) return
-
-        // Kotlin functions to randomise the list and get 3 DIFFERENT values from it
-        val randomLevels = levelList.shuffled().take(n = 3)
-
-        _knownLevel.value = randomLevels[0]
-        _guessLevel.value = randomLevels[1]
-        _nextGuessLevel.value = randomLevels[2]
+    fun onAnimationFinished() {
+        resolveChoice()
+        _isRevealing.value = false
     }
 
     fun onPageChanged(newPage: HigherLowerPage) {
