@@ -247,7 +247,9 @@ fun MainContent(
                 position = guessPos,
                 guessLevelData = GuessLevelData(
                     onRegionClick = {
-                        gameViewModel.onPanelShow()
+                        if (!isRevealing) {
+                            gameViewModel.onPanelShow()
+                        }
                     },
                     Revelation(
                         isRevealing = isRevealing,
