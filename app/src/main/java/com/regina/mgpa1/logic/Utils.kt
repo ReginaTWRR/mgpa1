@@ -239,7 +239,7 @@ fun Modifier.VertscrollBarDrag(
 @Composable
 fun VerticalScrollBar(
     lliststate: LazyListState,
-    BackGroundwidth:Dp = 10.dp,
+    BackGroundwidth:Dp = 20.dp,
     minBarHeight:Dp = 40.dp,
     Barcolor: Color = Color.Gray,
     BackgroundColor: Color = Color.LightGray,
