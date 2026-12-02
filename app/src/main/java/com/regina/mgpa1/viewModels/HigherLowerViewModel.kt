@@ -42,6 +42,9 @@ class HigherLowerViewModel(
 
     private var userChoice = UserChoice.NONE
 
+    private val _choiceResult = MutableStateFlow(value = ChoiceResult.NONE)
+    val choiceResult = _choiceResult.asStateFlow()
+
     // Boolean flag to track whether we are currently revealing the guess level's position
     private val _isRevealing = MutableStateFlow(value = false)
     val isRevealing = _isRevealing.asStateFlow()
@@ -121,11 +124,28 @@ class HigherLowerViewModel(
 
     // A function that records the user's choice
     private fun recordChoice(choice: UserChoice) {
+        // Stop showing the choice panel
         _shouldShowPanel.value = false
 
+        // Check if the choice is valid
         if (choice == UserChoice.NONE) return
 
+        // Smart cast the positions
+        val knownLevel = _knownLevel.value
+        val guessLevel = _guessLevel.value
+
+        if (knownLevel == null || guessLevel == null) return
+
+        val knownPos = knownLevel.position
+        val guessPos = guessLevel.position
+
+        if (knownPos == null || guessPos == null) return
+
+        // Update the internal choice variable and evaluate it
         userChoice = choice
+        evaluateChoice(userChoice, guessPos, knownPos)
+
+        // Update the isRevealing bool, start the revelation animation
         _isRevealing.value = true
     }
 
@@ -139,17 +159,8 @@ class HigherLowerViewModel(
 
         if (knownLevel == null || guessLevel == null || nextGuessLevel == null) return
 
-        val guessPos = guessLevel.position
-        val knownPos = knownLevel.position
-
-        if (guessPos == null || knownPos == null) return
-
-        val isChoiceCorrect = evaluateChoice(
-            userChoice, guessPos, knownPos
-        )
-
         // Respond to the evaluation
-        if (isChoiceCorrect) {
+        if (_choiceResult.value == ChoiceResult.RIGHT) {
             // Go next round
             _knownLevel.value = guessLevel
             _guessLevel.value = nextGuessLevel
@@ -162,9 +173,7 @@ class HigherLowerViewModel(
 
             // Increase game streak
             ++_gameStreak.value
-
-            hasRandomised = false
-        } else {
+        } else if (_choiceResult.value == ChoiceResult.WRONG) {
             // Reset game streak
             _uiStreak.value = _gameStreak.value
             _gameStreak.value = 0
@@ -177,23 +186,26 @@ class HigherLowerViewModel(
             }
         }
 
+        hasRandomised = false
         userChoice = UserChoice.NONE
     }
 
     // A function that evaluates whether the user's choice is correct
-    private fun evaluateChoice(
-        choice: UserChoice, guessPos: Int, knownPos: Int
-    ): Boolean {
+    private fun evaluateChoice(choice: UserChoice, guessPos: Int, knownPos: Int) {
         // Note: We are evaluating RANKINGS. Higher pos = smaller int
-        return when (choice) {
-            UserChoice.HIGHER -> (guessPos < knownPos)
-            UserChoice.LOWER -> (guessPos > knownPos)
-            else -> false
+        _choiceResult.value = when (choice) {
+            UserChoice.HIGHER ->
+                if (guessPos < knownPos) ChoiceResult.RIGHT else ChoiceResult.WRONG
+            UserChoice.LOWER ->
+                if (guessPos > knownPos) ChoiceResult.RIGHT else ChoiceResult.WRONG
+            else -> ChoiceResult.NONE
         }
     }
 
     fun onAnimationFinished() {
         resolveChoice()
+
+        _choiceResult.value = ChoiceResult.NONE
         _isRevealing.value = false
     }
 
@@ -226,6 +238,19 @@ data class HigherLowerPage(
     val content: @Composable () -> Unit
 )
 
+// A data class that stores data for a guess level
+data class GuessLevelData(
+    val onRegionClick: () -> Unit,
+    val revelation: Revelation
+)
+
+// A data class that stores data for a level position revelation
+data class Revelation(
+    val isRevealing: Boolean,
+    val animateToPos: Int,
+    val onRevelationFinished: () -> Unit
+)
+
 // An enum class that stores a code for each page, used to reliably identify a page
 enum class HigherLowerPageCode {
     MAINHIGHERLOWER, LOSTHIGHERLOWER
@@ -234,4 +259,9 @@ enum class HigherLowerPageCode {
 // An enum class that defines the choices a user can make
 enum class UserChoice {
     NONE, HIGHER, LOWER
+}
+
+// An enum class that defines the possible choice results
+enum class ChoiceResult {
+    NONE, RIGHT, WRONG
 }

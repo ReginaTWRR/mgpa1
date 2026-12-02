@@ -48,7 +48,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -71,10 +70,13 @@ import com.regina.mgpa1.logic.OutlinedHeadline
 import com.regina.mgpa1.logic.RenderMessage
 import com.regina.mgpa1.logic.StandardTitle
 import com.regina.mgpa1.logic.ErrorHandler
+import com.regina.mgpa1.viewModels.ChoiceResult
 import com.regina.mgpa1.viewModels.DemonListViewModel
+import com.regina.mgpa1.viewModels.GuessLevelData
 import com.regina.mgpa1.viewModels.HigherLowerPage
 import com.regina.mgpa1.viewModels.HigherLowerPageCode
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
+import com.regina.mgpa1.viewModels.Revelation
 import com.regina.mgpa1.viewModels.UserChoice
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -152,6 +154,7 @@ fun MainContent(
     val knownLevel = gameViewModel.knownLevel.collectAsState().value
     val guessLevel = gameViewModel.guessLevel.collectAsState().value
     val isRevealing = gameViewModel.isRevealing.collectAsState().value
+    val choiceResult = gameViewModel.choiceResult.collectAsState().value
     val streak = gameViewModel.gameStreak.collectAsState().value
     val shouldShowPanel = gameViewModel.shouldShowPanel.collectAsState().value
 
@@ -236,13 +239,19 @@ fun MainContent(
                 header = "GUESS",
                 level = guessLevel,
                 position = guessPos,
-                isRevealing = isRevealing,
-                onClick = {
-                    gameViewModel.onPanelShow()
-                },
-                onAnimationFinished = {
-                    gameViewModel.onAnimationFinished()
-                }
+                guessLevelData = GuessLevelData(
+                    onRegionClick = {
+                        gameViewModel.onPanelShow()
+                    },
+                    Revelation(
+                        isRevealing = isRevealing,
+                        animateToPos = knownPos,
+                        onRevelationFinished = {
+                            gameViewModel.onAnimationFinished()
+                        }
+                    )
+                ),
+                choiceResult = choiceResult
             )
         }
 
@@ -291,16 +300,25 @@ fun LevelRegion(
     header: String,
     level: Level,
     position: Int,
-    isRevealing: Boolean = false,
     // Since we are using a URL (imageRequest) as the targetState for the animation,
     // we pass in a String as the AnimatedContent animates between different strings.
     transitionSpec: AnimatedContentTransitionScope<String>.() -> ContentTransform = {
         fadeIn() togetherWith fadeOut()
     },
-    onClick: () -> Unit = {},
-    onAnimationFinished: (() -> Unit)? = null
+    guessLevelData: GuessLevelData? = null,
+    choiceResult: ChoiceResult = ChoiceResult.NONE
 ) {
     var imageLoading by remember { mutableStateOf(false) } //Check if we need to load preloaded or image
+
+    var boxBorderColor = MaterialTheme.colorScheme.secondaryContainer
+
+    if (guessLevelData != null) {
+        if (choiceResult == ChoiceResult.RIGHT) {
+            boxBorderColor = Color.Green
+        } else if (choiceResult == ChoiceResult.WRONG) {
+            boxBorderColor = Color.Red
+        }
+    }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -308,13 +326,13 @@ fun LevelRegion(
             .background(Color("#2E2E5A".toColorInt()))
             .border(
                 width = 2.dp,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color = boxBorderColor,
                 shape = RoundedCornerShape(size = 10.dp)
             )
             .clickable {
                 //Only allow input when images are done loading
                 if(!imageLoading){
-                    onClick()
+                    guessLevelData?.onRegionClick()
                 }
             }
             .fillMaxSize()
@@ -370,8 +388,7 @@ fun LevelRegion(
                 PlacementCard(
                     levelName = level.name,
                     position = position,
-                    isRevealing = isRevealing,
-                    onAnimationFinished = onAnimationFinished
+                    guessLevelData = guessLevelData
                 )
             }
         }
@@ -380,11 +397,12 @@ fun LevelRegion(
 
 // A Composable function that renders information about a level's placement
 @Composable
-fun PlacementCard(
-    levelName: String, position: Int, isRevealing: Boolean = false,
-    onAnimationFinished: (() -> Unit)? = null
-) {
-    val positionValue = if (!isRevealing) position.toString() else "???"
+fun PlacementCard(levelName: String, position: Int, guessLevelData: GuessLevelData? = null) {
+    val positionValue =
+        if (
+            guessLevelData?.revelation == null || guessLevelData.revelation.isRevealing
+        ) position.toString()
+        else "???"
 
     Row {
         Spacer(modifier = Modifier.width(5.dp))
@@ -415,8 +433,8 @@ fun PlacementCard(
                     modifier = Modifier.padding(all = 5.dp)
                 )
 
-                if (onAnimationFinished != null) {
-                    AnimatedPositionReveal(position, isRevealing, onAnimationFinished)
+                if (guessLevelData?.revelation != null) {
+                    AnimatedPositionReveal(position, guessLevelData.revelation)
                 } else {
                     Text(
                         text = positionValue,
@@ -437,20 +455,16 @@ fun PlacementCard(
 
 // A Composable function that renders the position reveal animation
 @Composable
-fun AnimatedPositionReveal(
-    position: Int, isRevealing: Boolean, onAnimationFinished: () -> Unit
-) {
-    val randomNumber = remember {
-        (100..999).random()
-    }
-
+fun AnimatedPositionReveal(position: Int, revelation: Revelation) {
     val animatedPosition = remember {
         Animatable(initialValue = position.toFloat())
     }
 
-    LaunchedEffect(key1 = isRevealing) {
-        if (!isRevealing) {
-            animatedPosition.snapTo(targetValue = randomNumber.toFloat())
+    val targetValue = revelation.animateToPos.toFloat()
+
+    LaunchedEffect(key1 = revelation.isRevealing) {
+        if (!revelation.isRevealing) {
+            animatedPosition.snapTo(targetValue = targetValue)
             return@LaunchedEffect
         }
 
@@ -466,11 +480,11 @@ fun AnimatedPositionReveal(
         // Have a short delay after the animation finishes
         delay(timeMillis = 500)
 
-        onAnimationFinished()
+        revelation.onRevelationFinished()
     }
 
     val animatedValue = animatedPosition.value.roundToInt()
-    val positionValue = if (isRevealing) animatedValue.toString() else "???"
+    val positionValue = if (revelation.isRevealing) animatedValue.toString() else "???"
 
     Text(
         text = positionValue,
