@@ -381,6 +381,11 @@ fun LevelRegion(
             )
         }
 
+        if(imageLoading){
+            preLoadedUI()
+            return //Dont load the text until the image has loaded as well
+        }
+
         Column(
             modifier = Modifier.fillMaxHeight(fraction = 0.95f)
         ) {
