@@ -16,4 +16,7 @@ class DemonSectionViewModel : ViewModel() {
         _expandedOnEnter.value = newExpanded
         newExpanded.expanded = true
     }
+    fun removeExpand(){
+        _expandedOnEnter.value = null
+    }
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
@@ -78,10 +79,6 @@ class DemonAppSection : AppSection(header = "Demon List") {
         val demonViewModel = viewModel<DemonSectionViewModel>()
         val expandedOnEnter = demonViewModel.expandedOnEnter.collectAsState().value
 
-        if (expandedOnEnter == null && levelList.isNotEmpty()) {
-            demonViewModel.onExpandedChanged(newExpanded = levelList[0])
-        }
-
         val errorLevel = levelList[0]
         if (errorLevel.id == "-1") {
             ErrorHandler(errorLevel)
@@ -108,19 +105,14 @@ class DemonAppSection : AppSection(header = "Demon List") {
             Spacer(modifier = Modifier.height(10.dp))
 
             // Render the list
-            if (levelList.isNotEmpty())
-            {
-                if (expandedOnEnter != null) {
-                    RenderLevelList(
-                        levels = levelList,
-                        expandedOnEnter = expandedOnEnter
-                    )
-                } else {
-                    preLoadedUI()
-                }
+            if (levelList.isNotEmpty()) {
+                RenderLevelList(
+                    levels = levelList,
+                    expandedOnEnter = expandedOnEnter,
+                    demonSectionViewModel = demonViewModel
+                )
             }
-            else
-            {
+            else {
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize()
@@ -137,14 +129,16 @@ var initialised by mutableStateOf(false)
 
 //A Composable function that renders all levels in the passed list
 @Composable
-fun RenderLevelList(levels: List<Level>, expandedOnEnter: Level) {
+fun RenderLevelList(levels: List<Level>, expandedOnEnter: Level?,demonSectionViewModel:DemonSectionViewModel) {
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
-    LaunchedEffect(key1 = expandedOnEnter) {
-        scope.launch {
-            //use scrollToItem for performance
-            listState.animateScrollToItem(index = levels.indexOf(expandedOnEnter))
+    if(expandedOnEnter != null){
+        LaunchedEffect(key1 = expandedOnEnter) {
+            scope.launch {
+                listState.scrollToItem(index = levels.indexOf(expandedOnEnter))
+                demonSectionViewModel.removeExpand()
+            }
         }
     }
     Box(modifier = Modifier.fillMaxSize()){
