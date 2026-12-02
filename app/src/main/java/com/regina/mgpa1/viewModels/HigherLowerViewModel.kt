@@ -81,6 +81,9 @@ class HigherLowerViewModel(
             onPageChanged(newPage = it)
         }
 
+        resetStreak()
+
+        hasRandomised = false
         randomiseLevels()
         hasRandomised = true
     }
@@ -200,6 +203,11 @@ class HigherLowerViewModel(
                 if (guessPos > knownPos) ChoiceResult.RIGHT else ChoiceResult.WRONG
             else -> ChoiceResult.NONE
         }
+    }
+
+    private fun resetStreak() {
+        _gameStreak.value = 0
+        _uiStreak.value = 0
     }
 
     fun onAnimationFinished() {
