@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -236,8 +237,8 @@ fun SearchBar(searchViewModel: HomeSearchViewModel, searchText: String) {
 
     Row (
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
         modifier = Modifier
-            .fillMaxHeight(fraction = 0.075f)
             .border(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.onBackground,
@@ -250,18 +251,14 @@ fun SearchBar(searchViewModel: HomeSearchViewModel, searchText: String) {
             modifier = Modifier.size(50.dp)
         )
 
-        Box(
+        StandardSearchBar(
+            value = searchText,
+            onValueChange = searchViewModel::onSearchTextChanged,
+            placeholder = {
+                Text(text = "Search for a demon...")
+            },
             modifier = Modifier.weight(1f)
-        ) {
-            StandardSearchBar(
-                value = searchText,
-                onValueChange = searchViewModel::onSearchTextChanged,
-                placeholder = {
-                    Text(text = "Search for a demon...")
-                },
-                modifier = Modifier.fillMaxSize()
-            )
-        }
+        )
 
         IconButton(
             onClick = {
@@ -378,16 +375,15 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
         )
         Spacer(modifier = Modifier.height(10.dp))
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+        Column(
+            verticalArrangement = Arrangement.Center,
             modifier = Modifier.fillMaxWidth()
         ) {
             LevelName(
                 level = demon,
-                textColor = MaterialTheme.colorScheme.onBackground,
-                modifier = Modifier.weight(1f)
+                textColor = MaterialTheme.colorScheme.onBackground
             )
+            Spacer(modifier = Modifier.height(5.dp))
 
             Button(
                 onClick = {
@@ -401,11 +397,14 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.onBackground,
                     contentColor = MaterialTheme.colorScheme.background
-                ),
-                modifier = Modifier.weight(1f)
+                )
             ) {
-                Text(text = "WATCH GAMEPLAY")
-                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "WATCH GAMEPLAY",
+                    style = MaterialTheme.typography.labelLarge
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+
                 Icon(
                     painter = painterResource(id = R.drawable.play_circle),
                     contentDescription = "Play Button"
