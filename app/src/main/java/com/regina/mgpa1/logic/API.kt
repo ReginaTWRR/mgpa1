@@ -158,7 +158,6 @@ fun BuildYTWebImage(YTLink : String,useMaxRes :Boolean = false) : String{
     //Check what kind of link this is
     var splitLink: List<String> = listOf()
     splitLink = YTLink.split("=","&","youtu.be/","live/","?si=","?is")
-    println(splitLink)
 
     val listofIllegalChars = listOf<String>("!","&","@","#")
     //Verify Video ID

@@ -36,9 +36,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,6 +54,7 @@ import com.regina.mgpa1.logic.GetLevelDetails
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
+import com.regina.mgpa1.logic.VerticalScrollBar
 import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.DemonSectionViewModel
 import kotlinx.coroutines.launch
@@ -140,26 +143,29 @@ fun RenderLevelList(levels: List<Level>, expandedOnEnter: Level) {
 
     LaunchedEffect(key1 = expandedOnEnter) {
         scope.launch {
+            //use scrollToItem for performance
             listState.animateScrollToItem(index = levels.indexOf(expandedOnEnter))
         }
     }
-
-    LazyColumn(
-        state = listState,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxSize()
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.onBackground)
-    ) {
-        items(
-            items = levels,
-            key = { level -> level.id }
-        ) { level ->
-            DemonLevelCard(level, onClick = {
-                expanded->
-                level.expanded = expanded
-            })
+    Box(modifier = Modifier.fillMaxSize()){
+        LazyColumn(
+            state = listState,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.onBackground)
+        ) {
+            items(
+                items = levels,
+                key = { level -> level.id }
+            ) { level ->
+                DemonLevelCard(level, onClick = {
+                    expanded->
+                    level.expanded = expanded
+                })
+            }
         }
+        VerticalScrollBar(listState, modifier = Modifier.align(alignment = Alignment.CenterEnd))
     }
 }
 

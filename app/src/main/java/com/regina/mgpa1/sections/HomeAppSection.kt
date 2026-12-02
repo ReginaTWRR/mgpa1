@@ -93,7 +93,6 @@ class HomeAppSection(
             ErrorHandler(errorLevel)
             return
         }
-
         val searchViewModel = viewModel<HomeSearchViewModel>(
             factory = HomeSearchViewModel.factory(listViewModel)
         )
