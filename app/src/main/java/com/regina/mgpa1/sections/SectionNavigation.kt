@@ -14,8 +14,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import com.regina.mgpa1.R
 import kotlinx.coroutines.launch
@@ -73,6 +76,16 @@ class SectionNavigation {
         )
 
         val scope = rememberCoroutineScope()
+
+        val keyboardController = LocalSoftwareKeyboardController.current
+        val focusManager = LocalFocusManager.current
+
+        LaunchedEffect(key1 = pagerState.isScrollInProgress) {
+            if (pagerState.isScrollInProgress) {
+                keyboardController?.hide()
+                focusManager.clearFocus()
+            }
+        }
 
         // Lambda function to request for a change in the section
         val requestSectionChange: (newSection: NavDestination) -> Unit = { newSection ->
