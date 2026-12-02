@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -216,7 +217,12 @@ fun MainContent(
             modifier = Modifier.fillMaxSize()
         ) {
             //Stat tracker region
-            StreakTracker(streak)
+            StreakTracker(
+                streak = streak,
+                onClick = {
+                    gameViewModel.onEnter()
+                }
+            )
 
             //Known Region
             LevelRegion(
@@ -241,7 +247,9 @@ fun MainContent(
                 position = guessPos,
                 guessLevelData = GuessLevelData(
                     onRegionClick = {
-                        gameViewModel.onPanelShow()
+                        if (!isRevealing) {
+                            gameViewModel.onPanelShow()
+                        }
                     },
                     Revelation(
                         isRevealing = isRevealing,
@@ -272,13 +280,14 @@ fun MainContent(
 
 // A Composable function that renders the game streak
 @Composable
-fun StreakTracker(streak: Int) {
+fun StreakTracker(streak: Int, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .background(color = MaterialTheme.colorScheme.secondaryContainer)
             .fillMaxWidth()
     ) {
+        // Streak display
         Text(
             text = "Streak:",
             style = MaterialTheme.typography.headlineLarge,
@@ -290,6 +299,23 @@ fun StreakTracker(streak: Int) {
             number = streak,
             style = MaterialTheme.typography.headlineLarge
         )
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        // Reset button
+        Button(
+            onClick = onClick,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.onSecondary,
+                contentColor = MaterialTheme.colorScheme.inverseSurface
+            )
+        ) {
+            Text(
+                text = "RESET",
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+        Spacer(modifier = Modifier.width(10.dp))
     }
 }
 
@@ -353,6 +379,11 @@ fun LevelRegion(
                 onError =  {imageLoading = false},
                 onSuccess =  {imageLoading = false}
             )
+        }
+
+        if(imageLoading){
+            preLoadedUI()
+            return //Dont load the text until the image has loaded as well
         }
 
         Column(

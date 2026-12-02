@@ -88,8 +88,20 @@ fun LevelName(
     level: Level, textColor: Color,
     modifier: Modifier = Modifier
 ) {
+    var position : String
+    if(level.status == STATUS.Legacy){
+        position = "Legacy "
+    }
+    else if(level.status == STATUS.Pending){
+        position = "Pending "
+        println("Poi");
+    }
+    else{
+        position = "#${level.position.toString()}"
+
+    }
     Text(
-        text = "#${level.position} - ${level.name}",
+        text = "${position} - ${level.name}",
         color = textColor,
         modifier = modifier
     )

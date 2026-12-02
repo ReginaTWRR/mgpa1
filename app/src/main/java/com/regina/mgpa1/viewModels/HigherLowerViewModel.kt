@@ -81,6 +81,10 @@ class HigherLowerViewModel(
             onPageChanged(newPage = it)
         }
 
+        _gameStreak.value = 0
+        _uiStreak.value = 0
+
+        hasRandomised = false
         randomiseLevels()
         hasRandomised = true
     }
