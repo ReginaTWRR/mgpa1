@@ -92,6 +92,7 @@ class HomeAppSection(
             return
         val errorLevel = checkLevelList[0]
         if(errorLevel.id == "-1"){
+            //Entire list is bad
             ErrorState().ErrorHandler(errorLevel)
             return
         }

@@ -79,7 +79,6 @@ class DemonAppSection : AppSection(header = "Demon List") {
         val errorLevel = levelList[0]
         if (errorLevel.id == "-1") {
             ErrorState().ErrorHandler(errorLevel)
-
             return
         }
 
@@ -223,6 +222,7 @@ fun DemonLevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
 
 @Composable
 fun CardContent(expandedLevel: Level, textColor: Color) {
+    //API LOADING
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
     var refreshKey by remember { mutableStateOf(0) }
@@ -240,20 +240,6 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
             null
         }
     }.value
-
-    // Verify level details
-    if(levelDetails == null){
-        preLoadedUI()
-        return
-    }
-    //Response code if id == -1.
-    else if(levelDetails.id == "-1"){
-        ErrorState(customResolution = {
-            refreshKey++
-        }).ErrorHandler(levelDetails)
-        return
-    }
-
     // Get level creators
     val levelCreators = produceState(
         initialValue = emptyList(),
@@ -268,28 +254,34 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
         }
     }.value
 
-    // Verify level creators
-    //Place Pre-Loaded UI here
-    if(levelCreators == null){
+    // Verify level details
+    if(levelDetails == null || levelCreators == null){
         preLoadedUI()
         return
     }
     //Response code if id == -1.
+    else if(levelDetails.id == "-1"){
+        ErrorState(customResolution = {
+            refreshKey++
+        }).ErrorHandler(levelDetails)
+        return
+    }
+    // Verify level creators
+    //Response code if id == -1.
     for ((id) in levelCreators) {
         if(id == "-1"){
             ErrorState(customResolution = {
-//                refreshKey++
+                refreshKey++
             }).ErrorHandler( levelCreators[0])
             return
         }
     }
 
+    //Card info
     var description = expandedLevel.description
-
     if (description == null) {
         description = "This level does not have a description yet."
     }
-
     val tags = expandedLevel.tags
     val levelID = expandedLevel.level_id
     val points = expandedLevel.points
