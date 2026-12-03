@@ -23,8 +23,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 //==Default Variables
-//val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
-val aredlEndPoint = "https://glph1w.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+//val aredlEndPoint = "https://glph1w.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
 
 //This is a data class meant for this file.
 data class APIResponse(

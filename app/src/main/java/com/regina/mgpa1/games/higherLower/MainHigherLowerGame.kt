@@ -220,7 +220,9 @@ fun MainContent(
             StreakTracker(
                 streak = streak,
                 onClick = {
-                    gameViewModel.onEnter()
+                    if (!isRevealing) {
+                        gameViewModel.onEnter()
+                    }
                 }
             )
 

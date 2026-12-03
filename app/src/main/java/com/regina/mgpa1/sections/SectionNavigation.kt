@@ -71,7 +71,7 @@ class SectionNavigation {
         val destinations = NavDestination.entries
 
         val pagerState = rememberPagerState(
-            initialPage = NavDestination.HOME.ordinal,
+            initialPage = NavDestination.GAMES.ordinal,
             pageCount = { destinations.size }
         )
 
