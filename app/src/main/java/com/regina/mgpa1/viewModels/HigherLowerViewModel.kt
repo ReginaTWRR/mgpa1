@@ -173,7 +173,7 @@ class HigherLowerViewModel(
             // Get random from the list that
             // excludes knownLevel & unknownLevel
             _nextGuessLevel.value = levelList.filter{
-                it.id != knownLevel.id && it.id != guessLevel.id
+                it.id != _knownLevel.value?.id && it.id != _guessLevel.value?.id
             }.randomOrNull()
 
             // Increase game streak

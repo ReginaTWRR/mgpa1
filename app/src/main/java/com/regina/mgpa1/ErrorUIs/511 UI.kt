@@ -8,11 +8,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-class E511UI: ErrorUIBase() {
+class E511UI(customResolution: (() -> Unit)? = null): ErrorUIBase(customResolution) {
     @Composable
     override fun ErrorResolution() {
         Text("Please Sign into your Wifi", textAlign = TextAlign.Center)
         Spacer(modifier = Modifier.height(10.dp))
-        RefreshButton()
+        RefreshButton(customResolution)
     }
 }

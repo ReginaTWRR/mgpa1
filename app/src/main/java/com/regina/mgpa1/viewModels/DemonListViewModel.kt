@@ -26,6 +26,11 @@ class DemonListViewModel : ViewModel() {
         getLevelList()
     }
 
+    //This method is meant to re call a level
+    fun refreshLevel(){
+        
+    }
+
     private fun getLevelList() {
         viewModelScope.launch {
             // Get the list of all levels using the API layer's GetLevelList() function
