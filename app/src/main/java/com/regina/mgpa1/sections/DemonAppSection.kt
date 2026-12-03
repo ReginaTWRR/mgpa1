@@ -36,20 +36,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.regina.mgpa1.ErrorUIs.ErrorState
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.logic.BuildYTWebImage
-import com.regina.mgpa1.logic.ErrorHandler
 import com.regina.mgpa1.logic.GetLevelCreators
 import com.regina.mgpa1.logic.GetLevelDetails
 import com.regina.mgpa1.logic.Level
@@ -81,7 +78,8 @@ class DemonAppSection : AppSection(header = "Demon List") {
 
         val errorLevel = levelList[0]
         if (errorLevel.id == "-1") {
-            ErrorHandler(errorLevel)
+            ErrorState().ErrorHandler(errorLevel)
+
             return
         }
 
@@ -123,8 +121,6 @@ class DemonAppSection : AppSection(header = "Demon List") {
         }
     }
 }
-//This is for checking if the demonList was loaded or not so that we can know when to expand the first card
-var initialised by mutableStateOf(false)
 //==FUNCTIONS
 
 //A Composable function that renders all levels in the passed list
@@ -229,11 +225,14 @@ fun DemonLevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
 fun CardContent(expandedLevel: Level, textColor: Color) {
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-
+    var refreshKey by remember { mutableStateOf(0) }
     // Get level details
-    val levelDetails = produceState<LevelDetails?>(
+    val levelDetails =  produceState<LevelDetails?>(
         initialValue = null,
+        refreshKey
     ) {
+        //Initial value doesnt get set when keygets refreshed. so we manually do it
+        value = null
         value = try {
             GetLevelDetails(LevelID = expandedLevel.level_id)
         } catch (e: Exception) {
@@ -243,21 +242,24 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     }.value
 
     // Verify level details
-    //Place Pre-Loaded UI here
     if(levelDetails == null){
         preLoadedUI()
         return
     }
     //Response code if id == -1.
     else if(levelDetails.id == "-1"){
-        ErrorHandler(levelDetails)
+        ErrorState(customResolution = {
+            refreshKey++
+        }).ErrorHandler(levelDetails)
         return
     }
 
     // Get level creators
     val levelCreators = produceState(
-        initialValue = emptyList()
+        initialValue = emptyList(),
+        refreshKey
     ) {
+        value = null
         value = try {
             GetLevelCreators(LevelID = expandedLevel.level_id)
         } catch (e: Exception) {
@@ -275,7 +277,9 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     //Response code if id == -1.
     for ((id) in levelCreators) {
         if(id == "-1"){
-            ErrorHandler(ErrorDetails = levelCreators[0])
+            ErrorState(customResolution = {
+//                refreshKey++
+            }).ErrorHandler( levelCreators[0])
             return
         }
     }

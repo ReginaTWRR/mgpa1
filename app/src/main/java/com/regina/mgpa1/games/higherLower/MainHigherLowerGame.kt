@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.regina.mgpa1.ErrorUIs.ErrorState
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.sections.AppSection
 import com.regina.mgpa1.logic.GetLevelThumbnail
@@ -70,7 +71,6 @@ import com.regina.mgpa1.logic.BrushTitle
 import com.regina.mgpa1.logic.OutlinedHeadline
 import com.regina.mgpa1.logic.RenderMessage
 import com.regina.mgpa1.logic.StandardTitle
-import com.regina.mgpa1.logic.ErrorHandler
 import com.regina.mgpa1.viewModels.ChoiceResult
 import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.GuessLevelData
@@ -169,7 +169,7 @@ fun MainContent(
     if(errorLevel.id == "-1") {
         //Center both button and Error UI.
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            ErrorHandler(errorLevel)
+            ErrorState().ErrorHandler(errorLevel)
             Spacer(modifier = Modifier.height(10.dp))
             Button(
                 onClick = {

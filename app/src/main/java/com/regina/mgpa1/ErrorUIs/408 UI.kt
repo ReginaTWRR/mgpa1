@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-class E408UI: ErrorUIBase() {
+class E408UI(customResolution: (() -> Unit)? = null): ErrorUIBase(customResolution) {
     @Composable
     override fun ErrorResolution() {
 //        Text("Hello! the AREDL might be down right now. It might also be an issue on our end. Please Contact us! @CustomerSupport", textAlign = TextAlign.Center)
@@ -22,7 +22,7 @@ class E408UI: ErrorUIBase() {
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(10.dp))
-            RefreshButton()
+            RefreshButton(customResolution)
         }
     }
 }

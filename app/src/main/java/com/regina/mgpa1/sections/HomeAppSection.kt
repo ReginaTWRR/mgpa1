@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,10 +52,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.regina.mgpa1.ErrorUIs.ErrorState
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
 import com.regina.mgpa1.logic.GetLevelThumbnail
 import com.regina.mgpa1.R
-import com.regina.mgpa1.logic.ErrorHandler
 import com.regina.mgpa1.logic.GetLevelDetails
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
@@ -91,7 +92,7 @@ class HomeAppSection(
             return
         val errorLevel = checkLevelList[0]
         if(errorLevel.id == "-1"){
-            ErrorHandler(errorLevel)
+            ErrorState().ErrorHandler(errorLevel)
             return
         }
         val searchViewModel = viewModel<HomeSearchViewModel>(
@@ -335,23 +336,40 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     // actually loads.
     val generatedDemon by homeViewModel.generatedDemon.collectAsState()
     val demon = generatedDemon
-    var levelDetails: LevelDetails
     var imageLoading by remember { mutableStateOf(false) }
-    if (demon == null) {
+    var refreshKey by remember { mutableStateOf(0) }
+    // Get level details
+    val levelDetails =  produceState<LevelDetails?>(
+        initialValue = null,
+        refreshKey
+    ) {
+        //Initial value doesnt get set when keygets refreshed. so we manually do it
+        value = null
+        if(demon == null || demon.id == "-1"){
+            //Dont allow a load if demon is null or is an error
+            return@produceState
+        }
+        value = try {
+            GetLevelDetails(LevelID = 149992717)
+        } catch (e: Exception) {
+            println(e.message)
+            null
+        }
+    }.value
+
+
+    if (demon == null || levelDetails == null) {
         preLoadedUI()
         return
     }
-
-    //Place this here to ensure demon != null
-    runBlocking {
-        levelDetails = GetLevelDetails(demon.level_id)
-    }
-
-    //Response code check for levelDetails
-    if(levelDetails.id == "-1"){
-        ErrorHandler(levelDetails)
+    else if(levelDetails.id == "-1"){
+        //Response code check for levelDetails
+        ErrorState(
+            customResolution = {refreshKey++}
+        ).ErrorHandler(levelDetails)
         return
     }
+
 
     Column (
         horizontalAlignment = Alignment.Start,

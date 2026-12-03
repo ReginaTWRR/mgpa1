@@ -12,7 +12,7 @@ import com.regina.mgpa1.ErrorUIs.E502UI
 import com.regina.mgpa1.ErrorUIs.E504UI
 import com.regina.mgpa1.ErrorUIs.E511UI
 import com.regina.mgpa1.ErrorUIs.E600UI
-import com.regina.mgpa1.ErrorUIs.EDefaulUI
+import com.regina.mgpa1.ErrorUIs.EDefaultUI
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -25,6 +25,7 @@ import java.net.UnknownHostException
 //==Default Variables
 //val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
 val aredlEndPoint = "https://glph1w.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+ val TIMEOUT_MS = 10_000
 
 //This is a data class meant for this file.
 data class APIResponse(
@@ -41,9 +42,14 @@ data class APIResponse(
 suspend fun getfromAPI(inputString : String): APIResponse{
     //Define URL
     val url = URL("$aredlEndPoint$inputString")
+
     val response : APIResponse = APIResponse()
     with(withContext(Dispatchers.IO) {url.openConnection()} as HttpURLConnection){
         try{
+            //Set the timeout status
+            connectTimeout = TIMEOUT_MS
+            readTimeout = TIMEOUT_MS
+
             requestMethod = "GET"
             response.responseCode = responseCode
             if(responseCode !in 200..300){
@@ -64,15 +70,15 @@ suspend fun getfromAPI(inputString : String): APIResponse{
                 }
             }
         }
+        catch (e: SocketTimeoutException){
+            response.responseCode = 600
+            response.content = "Connection Time out."
+        }
         catch (e: IOException){
             when(e){
                 is UnknownHostException -> {
                     response.responseCode = 600
                     response.content = "No internet connection or DNS lookup failed"
-                }
-                is SocketTimeoutException -> {
-                    response.responseCode = 600
-                    response.content = "Connection Time out."
                 }
                 is ConnectException -> {
                     response.responseCode = 600
@@ -185,39 +191,3 @@ fun GetLevelThumbnail(LevelID : Int) : String{
     return "https://raw.githubusercontent.com/All-Rated-Extreme-Demon-List/Thumbnails/main/levels/full/$LevelID.webp"
 }
 
-//This function finds out which error code is what and calls the appropriate UI
-@Composable
-fun ErrorHandler(ErrorLevel:Level){
-    val ErrorCode = ErrorLevel.position
-    val ErrorMessage = ErrorLevel.publisher_id
-    errorCase(ErrorCode,ErrorMessage)
-}
-//Overload to use details instead
-@Composable
-fun ErrorHandler(ErrorDetails: LevelDetails){
-    errorCase(ErrorDetails.position,ErrorDetails.name)
-}
-
-@Composable
-fun ErrorHandler(ErrorDetails: Creator){
-    errorCase(ErrorDetails.username.toInt(),ErrorDetails.global_name)
-}
-
-@Composable
-private fun errorCase(ErrorCode:Int?,ErrorMessage: String){
-    //Switch case
-    when(ErrorCode){
-        400-> E400UI().ErrorLayout(ErrorCode,ErrorMessage)
-        404-> E404UI().ErrorLayout(ErrorCode,ErrorMessage)
-        408-> E408UI().ErrorLayout(ErrorCode,ErrorMessage)
-        410-> E410UI().ErrorLayout(ErrorCode,ErrorMessage)
-        423-> E423UI().ErrorLayout(ErrorCode, ErrorMessage)
-        429-> E429UI().ErrorLayout(ErrorCode, ErrorMessage)
-        500-> E500UI().ErrorLayout(ErrorCode, ErrorMessage)
-        502-> E502UI().ErrorLayout(ErrorCode, ErrorMessage)
-        504-> E504UI().ErrorLayout(ErrorCode, ErrorMessage)
-        511-> E511UI().ErrorLayout(ErrorCode,ErrorMessage)
-        600-> E600UI().ErrorLayout(ErrorCode,ErrorMessage)
-        else -> EDefaulUI().ErrorLayout(ErrorCode,ErrorMessage)
-    }
-}
