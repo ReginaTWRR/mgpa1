@@ -3,33 +3,27 @@ By Eldrick and Regina
 README last updated on 3rd December 2026
 
 ## Description
-We made a utility app for fans and players of the mobile game Geometry Dash. In the game, the hardest levels are referred to as "Demons". Our app displays useful
-information for those who enjoy tracking the status and statistics of all of the Demons in the game, as well as a mini-game that tests users on their knowledge of Demon
-rankings.
+We made a utility app for fans and players of the video game Geometry Dash. The hardest levels in the game are classified as "Extreme Demons". The Community came together to create a website to rank every rated extreme demon accoriding to difficulty. Our app displays useful information for those who enjoy tracking the status and statistics for all of the rated Exreme Demons in the game, as well as a mini-game which tests the users knowledge of the ranked demons.
 
 ## Sections
 ### Home
-The Home Section is the first thing that a user sees upon opening the app. It includes a search bar for the Demon List, a random Demon, and a "PLAY" button for users to
-access the Higher Lower Game directly. Users can use the search bar to browse the entire Demon List and press on a result to see it in the Demon List Section.
-Additionally, a "WATCH GAMEPLAY" button allows the user to watch a Youtube video of the game being played.
+The Home Section is the first thing that a user sees upon opening the app. It includes a search bar to search through the demon list, a random Demon, and a navigation button for users to access the Higher Lower Game directly. Users can use the search bar to browse the entire Demon List and press on a result to see it in the Demon List Section. Additionally, a "WATCH GAMEPLAY" button allows the user to watch a Youtube video of the game being played.
 
 ### Demon List
-The Demon List Section displays all of the Demons currently in the game, including those that are pending for verification. Pressing on a Demon expands it to display
-more information on it, such as its description, thumbnail, and tags. The publisher, verifier, and creators involved in the Demon are also displayed.
+The Demon List Section displays all of the rated Extreme Demons that the AREDL team has discussed and ranked, including those that are pending to be ranked. Pressing on a Demon expands it to display more information on it, such as its description, thumbnail, and tags. The publisher, verifier, and creators involved in the Demon are also displayed.
 
 ### Games
-The Games Section is a place in the app where users can play mini-games regarding the Demons. As of now, there is only one game available for users to play, Higher or
-Lower.
+The Games Section is a place in the app where users can play mini-games regarding the Demons. As of now, there is only one game available for users to play, Higher or Lower.
 
-Higher or Lower picks 2 Demons from the list at random and tests users on whether one is ranked higher or lower than the other. A cumulative streak tracks the number of
-correct guesses that the user makes, and the game ends when the user makes a wrong guess.
+#### Higher or Lower
+Higher or Lower picks 2 Demons from the list at random and tests users on whether one is ranked higher or lower than the other. A cumulative streak tracks the number of correct guesses that the user makes, and the game ends when the user makes a wrong guess.
 
 ### Login
 The Login Section allows users to login to the app, thereby saving their information to be transferred to other devices.
-
 As of now, logging in has no back-end implementation.
 
 ## Task Breakdown
+We broke up our tasks and grouped them into phases. Prototype, Vertical Slice and Alpha.
 ### Prototype
 *Eldrick*
 - Designed the navigation bar and page layout
@@ -110,12 +104,11 @@ In this project, Generative AI Tools were used mainly to generate pseudo-code an
 Tools used include:
 - ChatGPT
 - Claude
+- Gemini
 
 ## Dependencies
 ### API
-Our app uses the All Rated Extreme Demons List (AREDL) API to fetch data regarding the Demon List. This data is displayed in the Demon List section of our app with the
-purpose of giving users easy and mobile access to the list.
-
+Our app uses the All Rated Extreme Demons List (AREDL) API to fetch data regarding the Demon List. This data is displayed in the Demon List section of our app with the purpose of giving users easy and mobile access to the list. We also use Youtube to get the image of each demons verification. We also rely on the AREDL's github thumnbnail repository.
 Functions related to making API calls can be found in **API.kt**.
 
 AREDL API Documentation:  
