@@ -138,9 +138,7 @@ fun RefreshButton(customLogic: (() -> Unit)? = null) {
 
     Button(
         onClick = {
-            println("clicked")
             if(customLogic != null){
-                println("custom")
                 customLogic()
             }
             else{

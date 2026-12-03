@@ -94,7 +94,6 @@ fun LevelName(
     }
     else if(level.status == STATUS.Pending){
         position = "Pending "
-        println("Poi");
     }
     else{
         position = "#${level.position.toString()}"

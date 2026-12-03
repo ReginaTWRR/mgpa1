@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -338,7 +339,7 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     val generatedDemon by homeViewModel.generatedDemon.collectAsState()
     val demon = generatedDemon
     var imageLoading by remember { mutableStateOf(false) }
-    var refreshKey by remember { mutableStateOf(0) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     // Get level details
     val levelDetails =  produceState<LevelDetails?>(
         initialValue = null,
@@ -351,7 +352,7 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
             return@produceState
         }
         value = try {
-            GetLevelDetails(LevelID = 149992717)
+            GetLevelDetails(LevelID = demon.level_id)
         } catch (e: Exception) {
             println(e.message)
             null
@@ -408,7 +409,6 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
                 onClick = {
                     // Go to the verification (gameplay) Youtube video
                     scope.launch {
-                        val levelDetails = GetLevelDetails(LevelID = demon.level_id)
                         val videoURL = levelDetails.verifications[0].video_url
                         uriHandler.openUri(videoURL)
                     }
