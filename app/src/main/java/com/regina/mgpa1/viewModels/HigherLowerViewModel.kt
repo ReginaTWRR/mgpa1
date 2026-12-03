@@ -91,6 +91,7 @@ class HigherLowerViewModel(
 
     fun initGame(returnOverviewPage: () -> Unit) {
         _game.value = Game(
+            code = GameCode.HIGHERORLOWER,
             name = "HIGHER OR LOWER",
             page = SectionPage(
                 code = PageCode.GAMESHIGHERLOWER,
@@ -225,12 +226,11 @@ class HigherLowerViewModel(
     companion object {
         fun factory(
             listViewModel: DemonListViewModel
-        ): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return HigherLowerViewModel(listViewModel) as T
-                }
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return HigherLowerViewModel(listViewModel) as T
             }
+        }
     }
 }
 

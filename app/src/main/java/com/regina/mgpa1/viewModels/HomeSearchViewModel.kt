@@ -63,11 +63,10 @@ class HomeSearchViewModel(
     companion object {
         fun factory(
             listViewModel: DemonListViewModel
-        ): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return HomeSearchViewModel(listViewModel) as T
-                }
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return HomeSearchViewModel(listViewModel) as T
             }
+        }
     }
 }

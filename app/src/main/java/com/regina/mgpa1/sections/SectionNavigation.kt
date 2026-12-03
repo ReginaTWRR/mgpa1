@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.regina.mgpa1.R
+import com.regina.mgpa1.viewModels.GameCode
 import com.regina.mgpa1.viewModels.GamesSectionViewModel
 import kotlinx.coroutines.launch
 
@@ -91,22 +92,26 @@ class SectionNavigation {
 
         // Lambda function to request for a change in the section
         val requestSectionChange: (newSection: NavDestination) -> Unit = { newSection ->
-            // Check if we are already on this section
             if (pagerState.currentPage != newSection.ordinal) {
+                // If we are not already in this section
                 scope.launch {
                     pagerState.animateScrollToPage(newSection.ordinal)
                 }
             }
         }
 
-        // Get the gamesViewModel to pass into GamesAppSection
         val gamesViewModel = viewModel<GamesSectionViewModel>()
+
+        // Lambda function to request for a game to start when the Games Section is opened
+        val requestGameStart: (code: GameCode) -> Unit = { code ->
+            gamesViewModel.requestPendingGame(code)
+        }
 
         // List of nav sections
         val navSections = listOf(
             NavSection(
                 destination = NavDestination.HOME,
-                section = HomeAppSection(requestSectionChange)
+                section = HomeAppSection(requestSectionChange, requestGameStart)
             ),
             NavSection(
                 destination = NavDestination.DEMON,

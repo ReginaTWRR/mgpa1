@@ -46,13 +46,12 @@ class HomeSectionViewModel(
     companion object {
         fun factory(
             listViewModel: DemonListViewModel
-        ): ViewModelProvider.Factory =
-            object : ViewModelProvider.Factory {
-                override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return HomeSectionViewModel(
-                        listViewModel = listViewModel
-                    ) as T
-                }
+        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return HomeSectionViewModel(
+                    listViewModel = listViewModel
+                ) as T
             }
+        }
     }
 }

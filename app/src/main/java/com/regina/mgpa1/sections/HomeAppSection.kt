@@ -63,6 +63,7 @@ import com.regina.mgpa1.logic.SectionPage
 import com.regina.mgpa1.logic.StandardSearchBar
 import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.DemonSectionViewModel
+import com.regina.mgpa1.viewModels.GameCode
 import com.regina.mgpa1.viewModels.HomeSearchViewModel
 import com.regina.mgpa1.viewModels.HomeSectionViewModel
 import kotlinx.coroutines.launch
@@ -74,7 +75,8 @@ import kotlin.time.Duration.Companion.milliseconds
 
 // A class that implements the Home section of the App
 class HomeAppSection(
-    val requestSectionChange: (newSection: NavDestination) -> Unit
+    val requestSectionChange: (newSection: NavDestination) -> Unit,
+    val requestGameStart: (code: GameCode) -> Unit
 ) : AppSection(header = "Home") {
     override fun onEnterSection() {}
 
@@ -118,7 +120,8 @@ class HomeAppSection(
                     Spacer(modifier = Modifier.height(10.dp))
                     DailyChallenge(
                         onClick = {
-                            // Go to the Games section
+                            // Go to the Games section and start the Higher Lower game
+                            requestGameStart(GameCode.HIGHERORLOWER)
                             requestSectionChange(NavDestination.GAMES)
                         }
                     )

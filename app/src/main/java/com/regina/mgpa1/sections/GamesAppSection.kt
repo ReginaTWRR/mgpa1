@@ -46,6 +46,7 @@ class GamesAppSection(
     @Composable
     override fun SectionLayout() {
         val currentPage = gamesViewModel.currentPage.collectAsState().value
+        val pendingGame = gamesViewModel.pendingGame.collectAsState().value
 
         val listViewModel = viewModel<DemonListViewModel>()
 
@@ -87,16 +88,26 @@ class GamesAppSection(
                 GameOverview(
                     header, games,
                     onGameClick = { game ->
-                        gamesViewModel.onPageChanged(newPage = game.page)
-                        game.onEnter()
+                        gamesViewModel.enterGame(game)
                     }
                 )
             }
         )
 
-        // If currentPage is null, "initialise" it to overviewPage
-        LaunchedEffect(key1 = currentPage) {
-            if (currentPage == null) {
+        LaunchedEffect(key1 = currentPage, key2 = pendingGame) {
+            if (pendingGame != null) {
+                // If pendingGame != null, a game was requested. Go straight into it
+                // firstOrNull returns the first element matching our condition,
+                // or null if an element was not found.
+                val gameToStart = games.firstOrNull {it.code == pendingGame}
+
+                if (gameToStart != null) {
+                    gamesViewModel.enterGame(gameToStart)
+                }
+
+                gamesViewModel.clearPendingGame()
+            } else if (currentPage == null) {
+                // If currentPage is null, "initialise" it to overviewPage
                 overviewPage?.let {
                     gamesViewModel.onPageChanged(newPage = it)
                 }
