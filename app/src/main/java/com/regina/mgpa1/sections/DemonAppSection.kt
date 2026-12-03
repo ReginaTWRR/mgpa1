@@ -275,7 +275,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     //Response code if id == -1.
     for ((id) in levelCreators) {
         if(id == "-1"){
-            ErrorHandler(ErrorDetails = levelDetails)
+            ErrorHandler(ErrorDetails = levelCreators[0])
             return
         }
     }

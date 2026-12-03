@@ -23,8 +23,8 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 //==Default Variables
-val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
-//val aredlEndPoint = "https://q6ckqq.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+//val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+val aredlEndPoint = "https://glph1w.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
 
 //This is a data class meant for this file.
 data class APIResponse(
@@ -139,7 +139,7 @@ suspend fun GetLevelCreators(LevelID: Int): List<Creator> {
         results = Json.decodeFromString<List<Creator>>(response.content)
     } else {
         results = listOf(
-            Creator(id = "-1", username = "Error", global_name = "Error")
+            Creator(id = "-1", username = "${response.responseCode}", global_name = response.content)
         )
     }
 
@@ -196,6 +196,11 @@ fun ErrorHandler(ErrorLevel:Level){
 @Composable
 fun ErrorHandler(ErrorDetails: LevelDetails){
     errorCase(ErrorDetails.position,ErrorDetails.name)
+}
+
+@Composable
+fun ErrorHandler(ErrorDetails: Creator){
+    errorCase(ErrorDetails.username.toInt(),ErrorDetails.global_name)
 }
 
 @Composable
