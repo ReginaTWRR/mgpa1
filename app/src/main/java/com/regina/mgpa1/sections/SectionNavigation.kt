@@ -20,7 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.regina.mgpa1.R
+import com.regina.mgpa1.viewModels.GamesSectionViewModel
 import kotlinx.coroutines.launch
 
 //==CLASSES
@@ -71,7 +73,7 @@ class SectionNavigation {
         val destinations = NavDestination.entries
 
         val pagerState = rememberPagerState(
-            initialPage = NavDestination.GAMES.ordinal,
+            initialPage = NavDestination.HOME.ordinal,
             pageCount = { destinations.size }
         )
 
@@ -97,6 +99,9 @@ class SectionNavigation {
             }
         }
 
+        // Get the gamesViewModel to pass into GamesAppSection
+        val gamesViewModel = viewModel<GamesSectionViewModel>()
+
         // List of nav sections
         val navSections = listOf(
             NavSection(
@@ -109,7 +114,7 @@ class SectionNavigation {
             ),
             NavSection(
                 destination = NavDestination.GAMES,
-                section = GamesAppSection()
+                section = GamesAppSection(gamesViewModel)
             ),
             NavSection(
                 destination = NavDestination.LOGIN,
@@ -136,6 +141,8 @@ class SectionNavigation {
                             NavigationBarItem(
                                 selected = pagerState.currentPage == index,
                                 onClick = {
+                                    navSections[index].section.onEnterSection()
+
                                     scope.launch {
                                         pagerState.animateScrollToPage(index)
                                     }

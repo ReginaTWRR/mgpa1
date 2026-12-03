@@ -32,6 +32,8 @@ import com.regina.mgpa1.viewModels.HigherLowerViewModel
 class LostHigherLowerGame(
     val returnOverviewPage: () -> Unit
 ) : AppSection(header = "Lost Higher/Lower") {
+    override fun onEnterSection() {}
+
     @Composable
     override fun SectionLayout() {
         // Access the list view model

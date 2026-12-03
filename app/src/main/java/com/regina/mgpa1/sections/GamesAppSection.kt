@@ -14,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,10 +36,15 @@ import com.regina.mgpa1.viewModels.HigherLowerViewModel
 
 // A class that implements the Games section of the App. Designed with the
 // consideration of adding more games in the future, though there is currently only one.
-class GamesAppSection : AppSection(header = "Games") {
+class GamesAppSection(
+    val gamesViewModel: GamesSectionViewModel
+) : AppSection(header = "Games") {
+    override fun onEnterSection() {
+        gamesViewModel.onPageReset()
+    }
+
     @Composable
     override fun SectionLayout() {
-        val gamesViewModel = viewModel<GamesSectionViewModel>()
         val currentPage = gamesViewModel.currentPage.collectAsState().value
 
         val listViewModel = viewModel<DemonListViewModel>()
@@ -46,7 +52,6 @@ class GamesAppSection : AppSection(header = "Games") {
         val hlViewModel = viewModel<HigherLowerViewModel>(
             factory = HigherLowerViewModel.factory(listViewModel)
         )
-
         val higherLowerGame = hlViewModel.game.collectAsState().value
 
         // Need to declare overviewPage first. Dependency in higher lower game
@@ -90,9 +95,11 @@ class GamesAppSection : AppSection(header = "Games") {
         )
 
         // If currentPage is null, "initialise" it to overviewPage
-        if (currentPage == null) {
-            overviewPage?.let {
-                gamesViewModel.onPageChanged(newPage = it)
+        LaunchedEffect(key1 = currentPage) {
+            if (currentPage == null) {
+                overviewPage?.let {
+                    gamesViewModel.onPageChanged(newPage = it)
+                }
             }
         }
 

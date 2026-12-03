@@ -39,6 +39,8 @@ class LoginAppSection : AppSection(header = "Login") {
     var loggedIn: Boolean by mutableStateOf(false)
     var displayEmail = ""
 
+    override fun onEnterSection() {}
+
     @Composable
     override fun SectionLayout() {
         if(loggedIn){

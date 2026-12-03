@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -77,6 +76,8 @@ import kotlin.time.Duration.Companion.milliseconds
 class HomeAppSection(
     val requestSectionChange: (newSection: NavDestination) -> Unit
 ) : AppSection(header = "Home") {
+    override fun onEnterSection() {}
+
     @Composable
     override fun SectionLayout() {
         // Here, access the DemonListViewModel and pass it into the DemonSearchViewModel

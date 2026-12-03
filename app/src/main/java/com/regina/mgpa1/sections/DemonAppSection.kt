@@ -36,15 +36,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.regina.mgpa1.ErrorUIs.preLoadedUI
@@ -64,6 +61,8 @@ import kotlinx.coroutines.launch
 
 //A class that implements the Demon section of the App
 class DemonAppSection : AppSection(header = "Demon List") {
+    override fun onEnterSection() {}
+
     @Preview
     @Composable
     override fun SectionLayout() {
@@ -124,7 +123,8 @@ class DemonAppSection : AppSection(header = "Demon List") {
     }
 }
 //This is for checking if the demonList was loaded or not so that we can know when to expand the first card
-var initialised by mutableStateOf(false)
+// Regina: I commented this out because it is currently unused.
+//var initialised by mutableStateOf(false)
 //==FUNCTIONS
 
 //A Composable function that renders all levels in the passed list

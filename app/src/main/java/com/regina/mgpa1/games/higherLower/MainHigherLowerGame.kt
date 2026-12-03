@@ -88,6 +88,8 @@ import kotlin.math.roundToInt
 class MainHigherLowerGame (
     val returnOverviewPage: () -> Unit
 ) : AppSection(header = "Main Higher/Lower") {
+    override fun onEnterSection() {}
+
     @Composable
     override fun SectionLayout() {
         // Access the list view model

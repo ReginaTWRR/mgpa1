@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 // An interface that groups section-related composable methods to be implemented by
 // the AppSection class
 interface SectionImplementation {
+    fun onEnterSection()
+
     @Composable
     fun SectionLayout()
 }
@@ -17,5 +19,4 @@ interface SectionImplementation {
 abstract class AppSection(
     val header: String
 ) : SectionImplementation {
-
 }

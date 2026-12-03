@@ -15,6 +15,11 @@ class GamesSectionViewModel : ViewModel() {
     fun onPageChanged(newPage: SectionPage) {
         _currentPage.value = newPage
     }
+
+    fun onPageReset() {
+        // Reset the page back to the overview page
+        _currentPage.value = null
+    }
 }
 
 //==CLASSES
