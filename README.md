@@ -9,6 +9,8 @@ We made a utility app for fans and players of the video game Geometry Dash. The 
 ### Home
 The Home Section is the first thing that a user sees upon opening the app. It includes a search bar to search through the demon list, a random Demon, and a navigation button for users to access the Higher Lower Game directly. Users can use the search bar to browse the entire Demon List and press on a result to see it in the Demon List Section. Additionally, a "WATCH GAMEPLAY" button allows the user to watch a Youtube video of the game being played.
 
+![Home Section](/Screenshots/DarkModeHomePage.webp "Home Section")
+
 ### Demon List
 The Demon List Section displays all of the rated Extreme Demons that the AREDL team has discussed and ranked, including those that are pending to be ranked. Pressing on a Demon expands it to display more information on it, such as its description, thumbnail, and tags. The publisher, verifier, and creators involved in the Demon are also displayed.
 
