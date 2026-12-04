@@ -12,8 +12,8 @@ Inside of android studio, locate Build. Hover over Generate App Bundles or APKs.
 ### 1 
 After generating the APK, you can install the app onto your phone from Windows. Connect your phone to your computer via a USB cable.
 
-![Build APK](/screenshots/instructions/BuildAPK.png "Build APK")  
-![APK File Path](/screenshots/instructions/APKFilePath.png "APK File Path")
+![Build APK](/screenshots/instructions/BuildAPK.webp "Build APK")  
+![APK File Path](/screenshots/instructions/APKFilePath.webp "APK File Path")
 
 ### 2
 Open PowerShell from the folder that holds the APK.
@@ -22,18 +22,18 @@ Open PowerShell from the folder that holds the APK.
 To check if your phone is properly connected, you can run this command in powershell:& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
 The phone should be listed as device. If it says unauthorised, accept the prompt on your phone.
 
-![Powershell Devices](/screenshots/instructions/PowershellDevices.png "Powershell Devices")
+![Powershell Devices](/screenshots/instructions/PowershellDevices.webp "Powershell Devices")
 
 ### 4
 To install the APK, run the command:& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app-debug.apk
 
-![Powershell Install Success](/screenshots/instructions/PowershellInstallSuccess.png "Powershell Install Success")
+![Powershell Install Success](/screenshots/instructions/PowershellInstallSuccess.webp "Powershell Install Success")
 
 ## How to Install the APK from your phone
 ### 1
 To install the APK from your phone, upload the APK file onto Google Drive or a file sharing service that you can access from your phone.
 
-![APK Google Drive](/screenshots/instructions/APKGoogleDrive.png "APK Google Drive")
+![APK Google Drive](/screenshots/instructions/APKGoogleDrive.webp "APK Google Drive")
 
 ### 2
 After it is uploaded, download the APK from your phone and allow the service to install unknown apps.
@@ -41,7 +41,7 @@ After it is uploaded, download the APK from your phone and allow the service to 
 ### 3
 Afterwards, you should have the app downloaded onto your phone.
 
-![App Phone](/screenshots/instructions/AppPhone.png "App Phone")
+![App Phone](/screenshots/instructions/AppPhone.webp "App Phone")
 
 ## Sections
 ### Home
