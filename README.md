@@ -52,15 +52,22 @@ The Home Section is the first thing that a user sees upon opening the app. It in
 ### Demon List
 The Demon List Section displays all of the rated Extreme Demons that the AREDL team has discussed and ranked, including those that are pending to be ranked. Pressing on a Demon expands it to display more information on it, such as its description, thumbnail, and tags. The publisher, verifier, and creators involved in the Demon are also displayed.
 
+![Demon List Section](screenshots/app/DarkModeDemonList.webp "Demon List Section")
+![Demon List Section](screenshots/app/LightModeDemonList.webp "Demon List Section")
+
 ### Games
 The Games Section is a place in the app where users can play mini-games regarding the Demons. As of now, there is only one game available for users to play, Higher or Lower.
 
 #### Higher or Lower
 Higher or Lower picks 2 Demons from the list at random and tests users on whether one is ranked higher or lower than the other. A cumulative streak tracks the number of correct guesses that the user makes, and the game ends when the user makes a wrong guess.
 
+[Higher Lower Game](screenshots/app/HigherLowerGameDemo.gif)
+
 ### Login
 The Login Section allows users to login to the app, thereby saving their information to be transferred to other devices.
 As of now, logging in has no back-end implementation.
+
+![Login Section](screenshots/app/DarkModeUserProfile.webp "Login Section")
 
 ## Task Breakdown
 We broke up our tasks and grouped them into phases. Prototype, Vertical Slice and Alpha.
@@ -89,6 +96,9 @@ We broke up our tasks and grouped them into phases. Prototype, Vertical Slice an
 - Implemented the back button to return to the Home Section from other sections in the app
 - Wrote the template and default implementations for error handling
 - Implemented error handling for cases 400, 404, 408, 410, and 511
+
+![404 Error](screenshots/app/LightMode404Error.webp "404 Error")
+
 - Designed error card UI
 - Demon List Section: Implemented the clickable to expand a Demon List card
 
@@ -114,8 +124,14 @@ We broke up our tasks and grouped them into phases. Prototype, Vertical Slice an
 - Login Section: Refined input validation
 - Demon List Section: Optimised scrolling to the expanded level by using scrollToItem instead of animateScrollToItem
 - Demon List Section: Added scroll bar
+
+![Scroll Wheel](screenshots/app/LightModeScrollWheel.gif)
+
 - Demon List Section: Accounted for legacy and pending levels
 - Updated API handler to account for timeouts
+
+![Timeout Handling](screenshots/app/LightModeTimeoutHandling.webp "Timeout Handling")
+![Timeout Error Handling](screenshots/app/TimeOutErrorHandling.gif)
 
 *Regina*
 - Home Section: Unfocus the search bar when the user closes the keyboard
