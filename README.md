@@ -1,6 +1,7 @@
 # Mobile Game Programming Assignment 1
 By Eldrick and Regina  
-README last updated on 3rd December 2026
+README last updated on 3rd December 2026  
+[Official Github Link](https://github.com/ReginaTWRR/mgpa1)
 
 ## Description
 We made a utility app for fans and players of the video game Geometry Dash. The hardest levels in the game are classified as "Extreme Demons". The Community came together to create a website to rank every rated extreme demon accoriding to difficulty. Our app displays useful information for those who enjoy tracking the status and statistics for all of the rated Exreme Demons in the game, as well as a mini-game which tests the users knowledge of the ranked demons.
