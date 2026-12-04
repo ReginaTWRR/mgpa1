@@ -227,6 +227,10 @@ class HigherLowerViewModel(
         fun factory(
             listViewModel: DemonListViewModel
         ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            // This is to remove the warning that we are casting the return value as T
+            // without checking it. We wanted to clean the project of warnings and
+            // believe that this warning is inapplicable in our situation.
+            @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return HigherLowerViewModel(listViewModel) as T
             }

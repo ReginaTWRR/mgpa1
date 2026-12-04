@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -44,11 +45,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.regina.mgpa1.ErrorUIs.ErrorState
-import com.regina.mgpa1.ErrorUIs.preLoadedUI
-import com.regina.mgpa1.logic.BuildYTWebImage
-import com.regina.mgpa1.logic.GetLevelCreators
-import com.regina.mgpa1.logic.GetLevelDetails
+import com.regina.mgpa1.errorUIs.ErrorState
+import com.regina.mgpa1.errorUIs.PreloadedUI
+import com.regina.mgpa1.logic.buildYTWebImage
+import com.regina.mgpa1.logic.getLevelCreators
+import com.regina.mgpa1.logic.getLevelDetails
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
@@ -71,7 +72,7 @@ class DemonAppSection : AppSection(header = "Demon List") {
         val levelList by listViewModel.levelList.collectAsState()
 
         if (levelList.isEmpty()) {
-            preLoadedUI()
+            PreloadedUI()
             return
         }
 
@@ -116,7 +117,7 @@ class DemonAppSection : AppSection(header = "Demon List") {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    preLoadedUI()
+                    PreloadedUI()
                 }
             }
         }
@@ -171,15 +172,19 @@ fun DemonLevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
     val headerBackground = Modifier.background(Color.Transparent)
     val textColor = MaterialTheme.colorScheme.inverseSurface
 
-    val fakePaddingModifiers = Modifier.height(16.dp).fillMaxWidth().then(headerBackground)
+    val fakePaddingModifiers = Modifier
+        .height(16.dp)
+        .fillMaxWidth()
+        .then(headerBackground)
 
     Card(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable{
-                    onClick(!level.expanded);expanded = !expanded
-                }.then(other = headerBackground),
+                .clickable {
+                    onClick(!level.expanded); expanded = !expanded
+                }
+                .then(other = headerBackground),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = fakePaddingModifiers)
@@ -189,15 +194,16 @@ fun DemonLevelCard(level: Level, onClick:(expanded:Boolean)->Unit) {
 
             AnimatedVisibility(
                 visible = expanded,
-                Modifier.fillMaxWidth()
+                Modifier
+                    .fillMaxWidth()
                     .then(
-                        if(expanded){
+                        if (expanded) {
                             Modifier.animateContentSize()
-                        }
-                        else{
+                        } else {
                             Modifier
                         }
-                    ).then(headerBackground)
+                    )
+                    .then(headerBackground)
             ){
                 //This column is here to organise the spacer and the card contents.
                 //BackGround styling should be done in this Column
@@ -227,7 +233,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     //API LOADING
     val scope = rememberCoroutineScope()
     val uriHandler = LocalUriHandler.current
-    var refreshKey by remember { mutableStateOf(0) }
+    var refreshKey by remember { mutableIntStateOf(0) }
     // Get level details
     val levelDetails =  produceState<LevelDetails?>(
         initialValue = null,
@@ -236,9 +242,9 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
         //Initial value doesnt get set when keygets refreshed. so we manually do it
         value = null
         value = try {
-            GetLevelDetails(LevelID = expandedLevel.level_id)
+            getLevelDetails(levelID = expandedLevel.level_id)
         } catch (e: Exception) {
-            println(e.message)
+            println("CardContent: ${e.message}")
             null
         }
     }.value
@@ -249,7 +255,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     ) {
         value = null
         value = try {
-            GetLevelCreators(LevelID = expandedLevel.level_id)
+            getLevelCreators(levelID = expandedLevel.level_id)
         } catch (e: Exception) {
             println(e.message)
             null
@@ -258,7 +264,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
 
     // Verify level details
     if(levelDetails == null || levelCreators == null){
-        preLoadedUI()
+        PreloadedUI()
         return
     }
     //Response code if id == -1.
@@ -307,19 +313,19 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     Spacer(modifier = Modifier.height(10.dp))
 
     if(imageLoading){
-        preLoadedUI()
+        PreloadedUI()
     }
     // Thumbnail of gameplay video
     //This might break if theres no verification. Be carefull.
     // Apparently, one level can be verified multiple times. For the purpose of
     // this UI, we will just use the first one.
     AsyncImage(
-        model = BuildYTWebImage(YTLink = videoURL),
+        model = buildYTWebImage(ytLink = videoURL),
         contentDescription = "Youtube thumbnail video of ${levelDetails.name}",
         contentScale = ContentScale.FillWidth,
         modifier = Modifier
             .fillMaxWidth()
-            .clickable{
+            .clickable {
                 // Go to the verification (gameplay) Youtube video
                 scope.launch {
                     uriHandler.openUri(videoURL)

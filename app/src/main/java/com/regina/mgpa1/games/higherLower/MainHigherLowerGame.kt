@@ -60,10 +60,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.regina.mgpa1.ErrorUIs.ErrorState
-import com.regina.mgpa1.ErrorUIs.preLoadedUI
+import com.regina.mgpa1.errorUIs.ErrorState
+import com.regina.mgpa1.errorUIs.PreloadedUI
 import com.regina.mgpa1.sections.AppSection
-import com.regina.mgpa1.logic.GetLevelThumbnail
+import com.regina.mgpa1.logic.getLevelThumbnail
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.R
 import com.regina.mgpa1.logic.AnimatedNumber
@@ -127,7 +127,7 @@ class MainHigherLowerGame (
         val mainPage = gameViewModel.mainPage
 
         if (mainPage == null) {
-            preLoadedUI()
+            PreloadedUI()
             return
         }
 
@@ -189,7 +189,7 @@ fun MainContent(
         lostPage == null ||
         knownLevel == null || guessLevel == null
     ) {
-        preLoadedUI()
+        PreloadedUI()
         return
     }
 
@@ -368,7 +368,7 @@ fun LevelRegion(
             .fillMaxSize()
     ) {
         // Loading the background image
-        val imageRequest: String = GetLevelThumbnail(LevelID = level.level_id)
+        val imageRequest: String = getLevelThumbnail(levelID = level.level_id)
 
         AnimatedContent(
             targetState = imageRequest,
@@ -386,7 +386,7 @@ fun LevelRegion(
         }
 
         if(imageLoading){
-            preLoadedUI()
+            PreloadedUI()
             return //Dont load the text until the image has loaded as well
         }
 

@@ -1,4 +1,4 @@
-package com.regina.mgpa1.ErrorUIs
+package com.regina.mgpa1.errorUIs
 
 import androidx.compose.runtime.Composable
 

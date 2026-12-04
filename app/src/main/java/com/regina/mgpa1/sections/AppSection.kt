@@ -18,5 +18,4 @@ interface SectionImplementation {
 // An abstract class that serves as the base for each section class to inherit from
 abstract class AppSection(
     val header: String
-) : SectionImplementation {
-}
+) : SectionImplementation

@@ -2,7 +2,7 @@ package com.regina.mgpa1.viewModels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.regina.mgpa1.logic.GetLevelList
+import com.regina.mgpa1.logic.getLevelList
 import com.regina.mgpa1.logic.Level
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,23 +18,18 @@ class DemonListViewModel : ViewModel() {
     val levelList = _levelList.asStateFlow()
 
     init {
-        getLevelList()
+        initLevelList()
     }
 
     //This methods calls getLevelList again. Use responsibly
     fun refreshLevelList(){
-        getLevelList()
+        initLevelList()
     }
 
-    //This method is meant to re call a level
-    fun refreshLevel(){
-        
-    }
-
-    private fun getLevelList() {
+    private fun initLevelList() {
         viewModelScope.launch {
             // Get the list of all levels using the API layer's GetLevelList() function
-            _levelList.value = GetLevelList()
+            _levelList.value = getLevelList()
         }
     }
 }

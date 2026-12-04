@@ -1,16 +1,14 @@
-package com.regina.mgpa1.ErrorUIs
+package com.regina.mgpa1.errorUIs
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -57,42 +55,41 @@ abstract class ErrorUIBase(val customResolution: (() -> Unit)? = null): ErrorUII
 }
 
 //Default resolution is to refresh the entire list
-public class ErrorState(val customResolution: (() -> Unit)? = null){
-    var resolved = false;
+class ErrorState(val customResolution: (() -> Unit)? = null){
     //This function finds out which error code is what and calls the appropriate UI
     @Composable
-    fun ErrorHandler(ErrorLevel:Level){
-        val ErrorCode = ErrorLevel.position
-        val ErrorMessage = ErrorLevel.publisher_id
-        errorCase(ErrorCode,ErrorMessage)
+    fun ErrorHandler(errorLevel:Level){
+        val errorCode = errorLevel.position
+        val errorMessage = errorLevel.publisher_id
+        ErrorCase(errorCode,errorMessage)
     }
     //Overload to use details instead
     @Composable
-    fun ErrorHandler(ErrorDetails: LevelDetails){
-        errorCase(ErrorDetails.position,ErrorDetails.name)
+    fun ErrorHandler(errorDetails: LevelDetails){
+        ErrorCase(errorDetails.position,errorDetails.name)
     }
 
     @Composable
-    fun ErrorHandler(ErrorDetails: Creator){
-        errorCase(ErrorDetails.username.toInt(),ErrorDetails.global_name)
+    fun ErrorHandler(errorDetails: Creator){
+        ErrorCase(errorDetails.username.toInt(),errorDetails.global_name)
     }
 
     @Composable
-    private fun errorCase(ErrorCode:Int?,ErrorMessage: String){
+    private fun ErrorCase(errorCode:Int?,errorMessage: String){
         //Switch case
-        when(ErrorCode){
-            400-> E400UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            404-> E404UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            408-> E408UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            410-> E410UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            423-> E423UI(customResolution).ErrorLayout(ErrorCode, ErrorMessage)
-            429-> E429UI(customResolution).ErrorLayout(ErrorCode, ErrorMessage)
-            500-> E500UI(customResolution).ErrorLayout(ErrorCode, ErrorMessage)
-            502-> E502UI(customResolution).ErrorLayout(ErrorCode, ErrorMessage)
-            504-> E504UI(customResolution).ErrorLayout(ErrorCode, ErrorMessage)
-            511-> E511UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            600-> E600UI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
-            else -> EDefaultUI(customResolution).ErrorLayout(ErrorCode,ErrorMessage)
+        when(errorCode){
+            400-> E400UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            404-> E404UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            408-> E408UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            410-> E410UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            423-> E423UI(customResolution).ErrorLayout(errorCode, errorMessage)
+            429-> E429UI(customResolution).ErrorLayout(errorCode, errorMessage)
+            500-> E500UI(customResolution).ErrorLayout(errorCode, errorMessage)
+            502-> E502UI(customResolution).ErrorLayout(errorCode, errorMessage)
+            504-> E504UI(customResolution).ErrorLayout(errorCode, errorMessage)
+            511-> E511UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            600-> E600UI(customResolution).ErrorLayout(errorCode,errorMessage)
+            else -> EDefaultUI(customResolution).ErrorLayout(errorCode,errorMessage)
         }
     }
 }
@@ -143,7 +140,7 @@ fun RefreshButton(customLogic: (() -> Unit)? = null) {
             }
             else{
                 listViewModel.refreshLevelList()
-                isRefreshing = true;
+                isRefreshing = true
             }
         }
     ) {
@@ -153,7 +150,7 @@ fun RefreshButton(customLogic: (() -> Unit)? = null) {
 
 @Preview
 @Composable
-fun preLoadedUI(){
+fun PreloadedUI(){
     //Take as much space as possible and show this
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center){
         CircularProgressIndicator()

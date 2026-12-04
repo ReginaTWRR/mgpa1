@@ -10,15 +10,15 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
 //==Default Variables
-val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
+const val aredlEndPoint = "https://api.aredl.net/v2" //Link to the aredl api. Concat the function GET in to this and pass it in the func
 //val aredlEndPoint = "https://glph1w.mockapi.dog" //Link to the aredl api. Concat the function GET in to this and pass it in the func
- val TIMEOUT_MS = 10_000
+const val TIMEOUT_MS = 10_000
 
 //This is a data class meant for this file.
 data class APIResponse(
     var responseCode:Int = -1, //the response code that the api returns
     var content: String = "Unsuccessful", //the content that the api returns
-    var URL : String = ""
+    var url : String = ""
 )
 
 //==API FUNCS
@@ -29,7 +29,7 @@ data class APIResponse(
 suspend fun getfromAPI(inputString : String): APIResponse{
     //Define URL
     val url = URL("$aredlEndPoint$inputString")
-    val response : APIResponse = APIResponse()
+    val response = APIResponse()
     with(withContext(Dispatchers.IO) {url.openConnection()} as HttpURLConnection){
         try{
             //Set the timeout status
@@ -40,25 +40,27 @@ suspend fun getfromAPI(inputString : String): APIResponse{
             response.responseCode = responseCode
             if(responseCode !in 200..300){
                 response.content = responseMessage
-                response.URL = url.toString()
+                response.url = url.toString()
             }
             else{
                 //set response content to be the thing
                inputStream.bufferedReader().use{
-                    val _response = StringBuffer()
+                    val urlResponse = StringBuffer()
                     var inputLine = it.readLine()
                     while(inputLine != null){
-                        _response.append(inputLine)
+                        urlResponse.append(inputLine)
                         inputLine = it.readLine()
                     }
-                   response.content = _response.toString()
-                   response.URL = url.toString()
+                   response.content = urlResponse.toString()
+                   response.url = url.toString()
                 }
             }
         }
         catch (e: SocketTimeoutException){
             response.responseCode = 600
             response.content = "Connection Time out."
+
+            println("Reading Error:${e.message}. Cause: ${e.cause}")
         }
         catch (e: IOException){
             when(e){
@@ -87,7 +89,7 @@ suspend fun getfromAPI(inputString : String): APIResponse{
 
 //==JSON Parsers
 
-suspend fun GetLevelList():List<Level>{
+suspend fun getLevelList():List<Level>{
 //   val scope = CoroutineScope(Dispatchers.Default)
     val response = withContext(Dispatchers.IO){getfromAPI("/api/aredl/levels")}
     var results:List<Level>
@@ -103,17 +105,16 @@ suspend fun GetLevelList():List<Level>{
     return results
 }
 
-suspend fun GetLevelDetails(LevelID : Int): LevelDetails{
-    val response = withContext(Dispatchers.IO){getfromAPI("/api/aredl/levels/$LevelID")}
-    val results : LevelDetails;
+suspend fun getLevelDetails(levelID : Int): LevelDetails{
+    val response = withContext(Dispatchers.IO){getfromAPI("/api/aredl/levels/$levelID")}
 
-    if(response.responseCode in 200..300){
-        results = Json.decodeFromString<LevelDetails>(response.content)
+    val results : LevelDetails = if (response.responseCode in 200..300){
+        Json.decodeFromString<LevelDetails>(response.content)
     }
     else{
         //Position is response code
         //Name is response content
-        results = LevelDetails("-1",response.content,response.responseCode,0, STATUS.Removed,false,0,false,listOf(null),null,null,null,false,null,null,
+        LevelDetails("-1",response.content,response.responseCode,0, STATUS.Removed,false,0,false,listOf(null),null,null,null,false,null,null,
             User("Error","Error","Error"),listOf())
     }
 
@@ -121,16 +122,15 @@ suspend fun GetLevelDetails(LevelID : Int): LevelDetails{
 }
 
 // A function to get the creators of a level
-suspend fun GetLevelCreators(LevelID: Int): List<Creator> {
+suspend fun getLevelCreators(levelID: Int): List<Creator> {
     val response = withContext(Dispatchers.IO) {
-        getfromAPI(inputString = "/api/aredl/levels/$LevelID/creators")
+        getfromAPI(inputString = "/api/aredl/levels/$levelID/creators")
     }
-    val results: List<Creator>
 
-    if (response.responseCode in 200..300) {
-        results = Json.decodeFromString<List<Creator>>(response.content)
+    val results: List<Creator> = if (response.responseCode in 200..300) {
+        Json.decodeFromString<List<Creator>>(response.content)
     } else {
-        results = listOf(
+        listOf(
             Creator(id = "-1", username = "${response.responseCode}", global_name = response.content)
         )
     }
@@ -143,19 +143,18 @@ suspend fun GetLevelCreators(LevelID: Int): List<Creator> {
 
 //This function gets the thumbnail image off of youtube videos. please pass in the link properly.
 //this needs the yt vid id which usually comes after the v= in yt link
-fun BuildYTWebImage(YTLink : String,useMaxRes :Boolean = false) : String{
+fun buildYTWebImage(ytLink : String,useMaxRes :Boolean = false) : String{
     val prefix = "https://img.youtube.com/vi/"
     val suffixHq = "/hqdefault.jpg"
     val suffixMaxRes = "/maxresdefault.jpg"
     //Check what kind of link this is
-    var splitLink: List<String> = listOf()
-    splitLink = YTLink.split("=","&","youtu.be/","live/","?si=","?is")
+    val splitLink: List<String> = ytLink.split("=","&","youtu.be/","live/","?si=","?is")
 
-    val listofIllegalChars = listOf<String>("!","&","@","#")
+    val listofIllegalChars = listOf("!","&","@","#")
     //Verify Video ID
     for (chars in listofIllegalChars) {
         if(splitLink[1].contains(chars)){
-            println("Attempted to load invalid link at BUILDYTIWEBIMAGE $YTLink")
+            println("Attempted to load invalid link at BUILDYTIWEBIMAGE $ytLink")
             //Return err image
             return "https://img.youtube.com/vi/%3CVIDEO_ID%3E/hqdefault.jpg"
         }
@@ -173,7 +172,6 @@ fun BuildYTWebImage(YTLink : String,useMaxRes :Boolean = false) : String{
 //So, this function is to grab a thumbnail from an established repo that the AREDL team made to house their thumbnails.
 //They used an api (I think) but they rely on this repo to store and grab their images. I found that this was used in the higher/lower game
 //so im following suite
-fun GetLevelThumbnail(LevelID : Int) : String{
-    return "https://raw.githubusercontent.com/All-Rated-Extreme-Demon-List/Thumbnails/main/levels/full/$LevelID.webp"
+fun getLevelThumbnail(levelID : Int) : String{
+    return "https://raw.githubusercontent.com/All-Rated-Extreme-Demon-List/Thumbnails/main/levels/full/$levelID.webp"
 }
-

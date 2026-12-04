@@ -21,7 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.regina.mgpa1.ErrorUIs.preLoadedUI
+import com.regina.mgpa1.errorUIs.PreloadedUI
 import com.regina.mgpa1.sections.AppSection
 import com.regina.mgpa1.viewModels.DemonListViewModel
 import com.regina.mgpa1.viewModels.HigherLowerViewModel
@@ -49,7 +49,7 @@ class LostHigherLowerGame(
 
         if (mainPage == null)
         {
-            preLoadedUI()
+            PreloadedUI()
             return
         }
 

@@ -52,11 +52,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.regina.mgpa1.ErrorUIs.ErrorState
-import com.regina.mgpa1.ErrorUIs.preLoadedUI
-import com.regina.mgpa1.logic.GetLevelThumbnail
+import com.regina.mgpa1.errorUIs.ErrorState
+import com.regina.mgpa1.errorUIs.PreloadedUI
+import com.regina.mgpa1.logic.getLevelThumbnail
 import com.regina.mgpa1.R
-import com.regina.mgpa1.logic.GetLevelDetails
+import com.regina.mgpa1.logic.getLevelDetails
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.LevelDetails
 import com.regina.mgpa1.logic.LevelName
@@ -70,7 +70,6 @@ import com.regina.mgpa1.viewModels.HomeSearchViewModel
 import com.regina.mgpa1.viewModels.HomeSectionViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.runBlocking
 import kotlin.time.Duration.Companion.milliseconds
 
 //==CLASSES
@@ -356,7 +355,7 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
             return@produceState
         }
         value = try {
-            GetLevelDetails(LevelID = demon.level_id)
+            getLevelDetails(levelID = demon.level_id)
         } catch (e: Exception) {
             println(e.message)
             null
@@ -365,7 +364,7 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
 
 
     if (demon == null || levelDetails == null) {
-        preLoadedUI()
+        PreloadedUI()
         return
     }
     else if(levelDetails.id == "-1"){
@@ -387,10 +386,10 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
         )
         Spacer(modifier = Modifier.height(10.dp))
         if(imageLoading){
-            preLoadedUI()
+            PreloadedUI()
         }
         AsyncImage(
-            model = GetLevelThumbnail(LevelID = demon.level_id),
+            model = getLevelThumbnail(levelID = demon.level_id),
             contentDescription = "${demon.name} thumbnail",
             error = painterResource(android.R.drawable.ic_dialog_alert),
             onLoading = {imageLoading = true},
