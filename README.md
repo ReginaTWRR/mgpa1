@@ -9,35 +9,45 @@ We made a utility app for fans and players of the video game Geometry Dash. The 
 ## How to Build the APK
 Inside of android studio, locate Build. Hover over Generate App Bundles or APKs. Click on Generate APKs. Click locate when it finishes. The APK should be inside app\build\outputs\apk\debug\app-debug.apk.
 ## How to Install the APK from Windows
-# 1 
+### 1 
 After generating the APK, you can install the app onto your phone from Windows. Connect your phone to your computer via a USB cable.
 
-# 2
-Open PowerShell from the folder that holds the APK.
-![Home Section](/Screenshots/DarkModeHomePage.webp "Home Section")
+![Build APK](/screenshots/instructions/BuildAPK.png "Build APK")  
+![APK File Path](/screenshots/instructions/APKFilePath.png "APK File Path")
 
-# 3(Optional)
+### 2
+Open PowerShell from the folder that holds the APK.
+
+### 3(Optional)
 To check if your phone is properly connected, you can run this command in powershell:& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
 The phone should be listed as device. If it says unauthorised, accept the prompt on your phone.
 
-# 4
-To install the apk, run the command:& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app-debug.apk
+![Powershell Devices](/screenshots/instructions/PowershellDevices.png "Powershell Devices")
+
+### 4
+To install the APK, run the command:& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r app-debug.apk
+
+![Powershell Install Success](/screenshots/instructions/PowershellInstallSuccess.png "Powershell Install Success")
 
 ## How to Install the APK from your phone
-# 1
-To install the APK from your phone, upload the APK file onto google drive or a file sharing service that you can access from your phone.
+### 1
+To install the APK from your phone, upload the APK file onto Google Drive or a file sharing service that you can access from your phone.
 
-# 2
+![APK Google Drive](/screenshots/instructions/APKGoogleDrive.png "APK Google Drive")
+
+### 2
 After it is uploaded, download the APK from your phone and allow the service to install unknown apps.
 
-# 3
+### 3
 Afterwards, you should have the app downloaded onto your phone.
+
+![App Phone](/screenshots/instructions/AppPhone.png "App Phone")
 
 ## Sections
 ### Home
 The Home Section is the first thing that a user sees upon opening the app. It includes a search bar to search through the demon list, a random Demon, and a navigation button for users to access the Higher Lower Game directly. Users can use the search bar to browse the entire Demon List and press on a result to see it in the Demon List Section. Additionally, a "WATCH GAMEPLAY" button allows the user to watch a Youtube video of the game being played.
 
-![Home Section](/Screenshots/DarkModeHomePage.webp "Home Section")
+![Home Section](/screenshots/app/DarkModeHomePage.webp "Home Section")
 
 ### Demon List
 The Demon List Section displays all of the rated Extreme Demons that the AREDL team has discussed and ranked, including those that are pending to be ranked. Pressing on a Demon expands it to display more information on it, such as its description, thumbnail, and tags. The publisher, verifier, and creators involved in the Demon are also displayed.
