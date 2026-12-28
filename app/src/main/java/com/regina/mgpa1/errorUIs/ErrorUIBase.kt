@@ -60,7 +60,7 @@ class ErrorState(val customResolution: (() -> Unit)? = null){
     @Composable
     fun ErrorHandler(errorLevel:Level){
         val errorCode = errorLevel.position
-        val errorMessage = errorLevel.publisher_id
+        val errorMessage = errorLevel.name
         ErrorCase(errorCode,errorMessage)
     }
     //Overload to use details instead

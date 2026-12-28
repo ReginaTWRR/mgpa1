@@ -98,7 +98,13 @@ suspend fun getLevelList():List<Level>{
         results =  Json.decodeFromString<List<Level>>(response.content)
     }
     else{
-        val errorLevel = Level("-1","Error",response.responseCode,response.content,0, STATUS.Removed,false,0,false,listOf(null),null,null,null,false,null,null,null)
+        val errorLevel = Level(
+            "-1",response.content,response.responseCode, 0,
+            STATUS.Removed, false,0,false,
+            listOf(null), null,null,false,
+            null, null,null,null,
+            null
+        )
         results = listOf(errorLevel)
     }
 
@@ -114,8 +120,15 @@ suspend fun getLevelDetails(levelID : Int): LevelDetails{
     else{
         //Position is response code
         //Name is response content
-        LevelDetails("-1",response.content,response.responseCode,0, STATUS.Removed,false,0,false,listOf(null),null,null,null,false,null,null,
-            User("Error","Error","Error"),listOf())
+        LevelDetails(
+            "-1", response.responseCode, response.content, 0,
+            STATUS.Removed, false, 0, false,
+            listOf(), null, null, null,
+            false, null, null, null,
+            User("Error", "Error", "Error"),
+            listOf(), listOf(), listOf(), listOf(),
+            listOf()
+        )
     }
 
     return results

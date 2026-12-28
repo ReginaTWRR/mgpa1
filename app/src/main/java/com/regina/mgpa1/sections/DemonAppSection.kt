@@ -257,7 +257,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
         value = try {
             getLevelCreators(levelID = expandedLevel.level_id)
         } catch (e: Exception) {
-            println(e.message)
+            println("CardContent: ${e.message}")
             null
         }
     }.value
@@ -286,7 +286,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     }
 
     //Card info
-    var description = expandedLevel.description
+    var description = levelDetails.description
     if (description == null) {
         description = "This level does not have a description yet."
     }

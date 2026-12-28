@@ -3,7 +3,6 @@ package com.regina.mgpa1.viewModels
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
 import com.regina.mgpa1.games.higherLower.MainHigherLowerGame
 import com.regina.mgpa1.logic.Level
 import com.regina.mgpa1.logic.PageCode
@@ -11,8 +10,6 @@ import com.regina.mgpa1.logic.Playable
 import com.regina.mgpa1.logic.SectionPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 
 //==CLASSES
 
@@ -38,8 +35,6 @@ class HigherLowerViewModel(
     val guessLevel = _guessLevel.asStateFlow()
     private val _nextGuessLevel = MutableStateFlow<Level?>(value = null)
 
-    private var hasRandomised = false
-
     private var userChoice = UserChoice.NONE
 
     private val _choiceResult = MutableStateFlow(value = ChoiceResult.NONE)
@@ -60,20 +55,19 @@ class HigherLowerViewModel(
     private val _shouldShowPanel = MutableStateFlow(value = false)
     val shouldShowPanel = _shouldShowPanel.asStateFlow()
 
-    init {
-        viewModelScope.launch {
-            // .first is a suspending function that collects the flow, checks each value
-            // against our condition, and returns the first value that matches. In this
-            // case, when our list's size is >= 3, we exit the first block and
-            // randomise the levels.
-            listViewModel.levelList.first{
-                it.size >= 3
-            }
-
-            randomiseLevels()
-            hasRandomised = true
-        }
-    }
+//    init {
+//        viewModelScope.launch {
+//            // .first is a suspending function that collects the flow, checks each value
+//            // against our condition, and returns the first value that matches. In this
+//            // case, when our list's size is >= 3, we exit the first block and
+//            // randomise the levels.
+//            listViewModel.levelList.first{
+//                it.size >= 3
+//            }
+//
+//            randomiseLevels()
+//        }
+//    }
 
     override fun onEnter() {
         // Use .let so that the block only runs when mainPage is not null
@@ -84,9 +78,7 @@ class HigherLowerViewModel(
         _gameStreak.value = 0
         _uiStreak.value = 0
 
-        hasRandomised = false
         randomiseLevels()
-        hasRandomised = true
     }
 
     fun initGame(returnOverviewPage: () -> Unit) {
@@ -113,8 +105,6 @@ class HigherLowerViewModel(
 
     // A function that gets the "3" random levels that we want to access for the game
     private fun randomiseLevels() {
-        if (hasRandomised) return
-
         // When this function is called, the level list should already be loaded.
         // But do a guard just in case
         if (levelList.isEmpty()) return
@@ -191,7 +181,6 @@ class HigherLowerViewModel(
             }
         }
 
-        hasRandomised = false
         userChoice = UserChoice.NONE
     }
 

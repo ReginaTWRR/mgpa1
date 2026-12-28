@@ -343,6 +343,7 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
     val demon = generatedDemon
     var imageLoading by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
+
     // Get level details
     val levelDetails =  produceState<LevelDetails?>(
         initialValue = null,
@@ -357,11 +358,11 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
         value = try {
             getLevelDetails(levelID = demon.level_id)
         } catch (e: Exception) {
-            println(e.message)
+            println("RandomDemon: ${e.message}")
+            println(e.cause)
             null
         }
     }.value
-
 
     if (demon == null || levelDetails == null) {
         PreloadedUI()
@@ -375,7 +376,6 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
         return
     }
 
-
     Column (
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxWidth()
@@ -385,9 +385,11 @@ fun RandomDemon(homeViewModel: HomeSectionViewModel) {
             style = MaterialTheme.typography.titleMedium
         )
         Spacer(modifier = Modifier.height(10.dp))
+
         if(imageLoading){
             PreloadedUI()
         }
+
         AsyncImage(
             model = getLevelThumbnail(levelID = demon.level_id),
             contentDescription = "${demon.name} thumbnail",
