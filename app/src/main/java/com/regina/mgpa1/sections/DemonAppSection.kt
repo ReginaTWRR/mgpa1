@@ -291,7 +291,6 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
         description = "This level does not have a description yet."
     }
 
-    val tags = expandedLevel.tags
     val levelID = expandedLevel.level_id
     val points = expandedLevel.points
     val edelEnjoyment = expandedLevel.edel_enjoyment
@@ -299,6 +298,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
     val nlwTier = expandedLevel.nlw_tier
     val gddlTier = expandedLevel.gddl_tier
 
+    val tags = levelDetails.tags
     val verification = levelDetails.verifications[0]
     val videoURL = verification.video_url
     val publisher = levelDetails.publisher.global_name
@@ -353,7 +353,7 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
                 )
             ) {
                 Text(
-                    text = tag,
+                    text = tag.name,
                     color = textColor,
                     modifier = Modifier.padding(all = 5.dp)
                 )

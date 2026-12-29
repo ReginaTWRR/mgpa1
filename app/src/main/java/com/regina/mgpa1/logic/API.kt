@@ -91,7 +91,7 @@ suspend fun getfromAPI(inputString : String): APIResponse{
 
 suspend fun getLevelList():List<Level>{
 //   val scope = CoroutineScope(Dispatchers.Default)
-    val response = withContext(Dispatchers.IO){getfromAPI("/api/aredl/levels")}
+    val response = withContext(Dispatchers.IO){getfromAPI("/api/classic/levels")}
     var results:List<Level>
 
     if(response.responseCode in 200..300){
@@ -112,7 +112,7 @@ suspend fun getLevelList():List<Level>{
 }
 
 suspend fun getLevelDetails(levelID : Int): LevelDetails{
-    val response = withContext(Dispatchers.IO){getfromAPI("/api/aredl/levels/$levelID")}
+    val response = withContext(Dispatchers.IO){getfromAPI("/api/classic/levels/$levelID")}
 
     val results : LevelDetails = if (response.responseCode in 200..300){
         Json.decodeFromString<LevelDetails>(response.content)
@@ -137,7 +137,7 @@ suspend fun getLevelDetails(levelID : Int): LevelDetails{
 // A function to get the creators of a level
 suspend fun getLevelCreators(levelID: Int): List<Creator> {
     val response = withContext(Dispatchers.IO) {
-        getfromAPI(inputString = "/api/aredl/levels/$levelID/creators")
+        getfromAPI(inputString = "/api/classic/levels/$levelID/creators")
     }
 
     val results: List<Creator> = if (response.responseCode in 200..300) {

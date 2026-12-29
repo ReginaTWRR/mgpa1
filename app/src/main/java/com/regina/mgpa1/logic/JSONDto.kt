@@ -37,7 +37,7 @@ enum class UPDATETYPE {
     Other
 }
 
-enum class IDTYPES {
+    enum class IDTYPES {
     BugFix,
     GlobedCopy,
     Ldm,
