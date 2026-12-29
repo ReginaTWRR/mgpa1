@@ -343,8 +343,6 @@ fun CardContent(expandedLevel: Level, textColor: Color) {
         verticalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         tags.forEach { tag ->
-            if (tag == null) return@forEach
-
             Row(
                 modifier = Modifier.border(
                     width = 1.dp,
